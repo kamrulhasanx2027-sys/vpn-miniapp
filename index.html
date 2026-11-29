@@ -2,9 +2,9 @@
 <html lang="bn">
 <head>
 <meta charset="utf-8">
+<meta name="color-scheme" content="dark light">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>SSH Account</title>
-<script src="https://telegram.org/js/web-app.js"></script>
 <script src="https://js.hcaptcha.com/1/api.js?render=explicit&onload=onHcaptcha" async defer></script>
 <style>
   :root {
@@ -17,7 +17,7 @@
     --err: #ff6b6b;
   }
   * { box-sizing: border-box; }
-  html, body { margin: 0; background: var(--bg); color: var(--text);
+  html, body { margin: 0; min-height: 100%; background: var(--bg); color: var(--text);
     font: 16px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
   main { max-width: 440px; margin: 0 auto; padding: 20px 16px 32px; }
   h1 { font-size: 1.3rem; margin: 0 0 4px; }
@@ -55,26 +55,36 @@
 </main>
 
 <script>
-  var tg = window.Telegram.WebApp;
-  tg.ready(); tg.expand();
-
+  var tg = null;
   var q = new URLSearchParams(location.search);
   var server = q.get("server") || "", type = q.get("type") || "", sitekey = q.get("sitekey") || "";
-  document.getElementById("srv").textContent = server + " (" + type + ")";
+  document.getElementById("srv").textContent = (server || "-") + (type ? " (" + type + ")" : "");
+
+  function say(t) { document.getElementById("msg").textContent = t || ""; }
+  window.onerror = function (m) { say("ত্রুটি: " + m); };
+
+  // Telegram স্ক্রিপ্ট পেজ আটকে না রেখে আলাদাভাবে লোড হয়
+  (function () {
+    var s = document.createElement("script");
+    s.src = "https://telegram.org/js/web-app.js";
+    s.onload = function () {
+      tg = window.Telegram && window.Telegram.WebApp;
+      if (tg) { tg.ready(); tg.expand(); }
+    };
+    s.onerror = function () { say("Telegram স্ক্রিপ্ট লোড হয়নি। নেট/VPN বদলে আবার খুলুন।"); };
+    document.head.appendChild(s);
+  })();
 
   var widget = null;
   function onHcaptcha() {
     if (!sitekey) { say("sitekey পাওয়া যায়নি"); return; }
-    widget = hcaptcha.render("captcha", {
-      sitekey: sitekey,
-      theme: (tg.colorScheme === "light") ? "light" : "dark"
-    });
+    widget = hcaptcha.render("captcha", { sitekey: sitekey, theme: "dark" });
   }
-  function say(t) { document.getElementById("msg").textContent = t || ""; }
 
   document.getElementById("go").addEventListener("click", function () {
     var u = document.getElementById("u").value.trim();
     var p = document.getElementById("p").value.trim();
+    if (!tg) return say("Telegram এখনও প্রস্তুত নয়, একটু পর আবার চাপুন");
     if (!/^[A-Za-z0-9]{1,14}$/.test(u)) return say("Username শুধু ইংরেজি অক্ষর/সংখ্যা, ১–১৪ অক্ষর হতে হবে");
     if (!/^[A-Za-z0-9]{0,32}$/.test(p)) return say("Password-এ চিহ্ন বা স্পেস দেওয়া যাবে না");
     var token = widget === null ? "" : hcaptcha.getResponse(widget);
@@ -83,7 +93,7 @@
     var payload = JSON.stringify({ server: server, type: type, username: u, password: p, token: token });
     if (new Blob([payload]).size > 4000) return say("CAPTCHA টোকেন বেশি বড়, আবার চেষ্টা করুন");
     this.disabled = true;
-    tg.sendData(payload);   // Mini App বন্ধ হয়ে ডেটা বটে যাবে
+    tg.sendData(payload);
   });
 </script>
 </body>
