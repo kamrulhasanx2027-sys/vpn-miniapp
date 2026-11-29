@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>SSH Account</title>
+<script src="https://telegram.org/js/web-app.js"></script>
+<script src="https://js.hcaptcha.com/1/api.js?render=explicit&onload=onHcaptcha" async defer></script>
+<style>
+  :root {
+    --bg: var(--tg-theme-bg-color, #0e1a2b);
+    --card: var(--tg-theme-secondary-bg-color, #15253b);
+    --text: var(--tg-theme-text-color, #eaf1fb);
+    --hint: var(--tg-theme-hint-color, #8fa3bf);
+    --accent: var(--tg-theme-button-color, #2f9cf4);
+    --accent-text: var(--tg-theme-button-text-color, #ffffff);
+    --err: #ff6b6b;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: var(--bg); color: var(--text);
+    font: 16px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  main { max-width: 440px; margin: 0 auto; padding: 20px 16px 32px; }
+  h1 { font-size: 1.3rem; margin: 0 0 4px; }
+  .sub { color: var(--hint); margin: 0 0 20px; font-size: .92rem; }
+  .sub b { color: var(--text); font-weight: 600; }
+  label { display: block; margin: 14px 0 6px; font-size: .9rem; color: var(--hint); }
+  input[type=text], input[type=password] {
+    width: 100%; padding: 13px 14px; border-radius: 10px; font-size: 1rem;
+    border: 1.5px solid transparent; background: var(--card); color: var(--text); outline: none; }
+  input:focus { border-color: var(--accent); }
+  .hint { font-size: .8rem; color: var(--hint); margin-top: 4px; }
+  #captcha { margin: 18px 0 6px; min-height: 78px; }
+  button { width: 100%; margin-top: 14px; padding: 14px; border: 0; border-radius: 10px;
+    background: var(--accent); color: var(--accent-text); font-size: 1rem; font-weight: 600; }
+  button:disabled { opacity: .5; }
+  #msg { min-height: 1.4em; margin-top: 12px; color: var(--err); font-size: .9rem; }
+</style>
+</head>
+<body>
+<main>
+  <h1>SSH Account তৈরি</h1>
+  <p class="sub">সার্ভার: <b id="srv">-</b></p>
+
+  <label for="u">Username</label>
+  <input id="u" type="text" maxlength="14" autocomplete="off" autocapitalize="none" inputmode="latin">
+  <div class="hint">শুধু ইংরেজি অক্ষর ও সংখ্যা, সর্বোচ্চ ১৪ অক্ষর</div>
+
+  <label for="p">Password</label>
+  <input id="p" type="password" maxlength="32" autocomplete="off">
+  <div class="hint">শুধু ইংরেজি অক্ষর ও সংখ্যা, কোনো চিহ্ন নয়</div>
+
+  <div id="captcha"></div>
+  <button id="go" type="button">Submit করুন</button>
+  <div id="msg" role="alert"></div>
+</main>
+
+<script>
+  var tg = window.Telegram.WebApp;
+  tg.ready(); tg.expand();
+
+  var q = new URLSearchParams(location.search);
+  var server = q.get("server") || "", type = q.get("type") || "", sitekey = q.get("sitekey") || "";
+  document.getElementById("srv").textContent = server + " (" + type + ")";
+
+  var widget = null;
+  function onHcaptcha() {
+    if (!sitekey) { say("sitekey পাওয়া যায়নি"); return; }
+    widget = hcaptcha.render("captcha", {
+      sitekey: sitekey,
+      theme: (tg.colorScheme === "light") ? "light" : "dark"
+    });
+  }
+  function say(t) { document.getElementById("msg").textContent = t || ""; }
+
+  document.getElementById("go").addEventListener("click", function () {
+    var u = document.getElementById("u").value.trim();
+    var p = document.getElementById("p").value.trim();
+    if (!/^[A-Za-z0-9]{1,14}$/.test(u)) return say("Username শুধু ইংরেজি অক্ষর/সংখ্যা, ১–১৪ অক্ষর হতে হবে");
+    if (!/^[A-Za-z0-9]{0,32}$/.test(p)) return say("Password-এ চিহ্ন বা স্পেস দেওয়া যাবে না");
+    var token = widget === null ? "" : hcaptcha.getResponse(widget);
+    if (!token) return say("আগে CAPTCHA সম্পূর্ণ করুন");
+
+    var payload = JSON.stringify({ server: server, type: type, username: u, password: p, token: token });
+    if (new Blob([payload]).size > 4000) return say("CAPTCHA টোকেন বেশি বড়, আবার চেষ্টা করুন");
+    this.disabled = true;
+    tg.sendData(payload);   // Mini App বন্ধ হয়ে ডেটা বটে যাবে
+  });
+</script>
+</body>
+</html>
