@@ -5,96 +5,359 @@
 <meta name="color-scheme" content="dark light">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>SSH Account</title>
+
+<!-- hCaptcha -->
 <script src="https://js.hcaptcha.com/1/api.js?render=explicit&onload=onHcaptcha" async defer></script>
+
 <style>
   :root {
-    --bg: var(--tg-theme-bg-color, #0e1a2b);
-    --card: var(--tg-theme-secondary-bg-color, #15253b);
+    --bg: var(--tg-theme-bg-color, #0b1524);
+    --card: var(--tg-theme-secondary-bg-color, #14243a);
     --text: var(--tg-theme-text-color, #eaf1fb);
     --hint: var(--tg-theme-hint-color, #8fa3bf);
     --accent: var(--tg-theme-button-color, #2f9cf4);
     --accent-text: var(--tg-theme-button-text-color, #ffffff);
+    --ok: #34d399;
     --err: #ff6b6b;
+    --line: rgba(255, 255, 255, .08);
   }
-  * { box-sizing: border-box; }
-  html, body { margin: 0; min-height: 100%; background: var(--bg); color: var(--text);
-    font: 16px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
-  main { max-width: 440px; margin: 0 auto; padding: 20px 16px 32px; }
-  h1 { font-size: 1.3rem; margin: 0 0 4px; }
-  .sub { color: var(--hint); margin: 0 0 20px; font-size: .92rem; }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body {
+    margin: 0; min-height: 100%;
+    background: radial-gradient(120% 90% at 50% 0%, #16283f 0%, var(--bg) 55%);
+    color: var(--text);
+    font: 16px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  }
+  main { max-width: 460px; margin: 0 auto; padding: 22px 16px 40px; }
+
+  header { text-align: center; margin-bottom: 18px; }
+  .logo {
+    width: 58px; height: 58px; margin: 0 auto 10px; border-radius: 18px;
+    display: grid; place-items: center; font-size: 28px;
+    background: linear-gradient(145deg, #2f9cf4, #1b6fc4);
+    box-shadow: 0 10px 30px rgba(47, 156, 244, .35);
+  }
+  h1 { font-size: 1.28rem; margin: 0 0 4px; letter-spacing: .2px; }
+  .sub { color: var(--hint); margin: 0; font-size: .9rem; }
   .sub b { color: var(--text); font-weight: 600; }
-  label { display: block; margin: 14px 0 6px; font-size: .9rem; color: var(--hint); }
+
+  .card {
+    background: var(--card);
+    background: color-mix(in srgb, var(--card) 92%, transparent);
+    border: 1px solid var(--line);
+    border-radius: 18px; padding: 18px 16px 16px;
+    box-shadow: 0 12px 40px rgba(0, 0, 0, .25);
+  }
+
+  label { display: block; margin: 14px 0 7px; font-size: .86rem; color: var(--hint); }
+  label:first-of-type { margin-top: 0; }
+
+  .row { display: flex; gap: 8px; }
   input[type=text], input[type=password] {
-    width: 100%; padding: 13px 14px; border-radius: 10px; font-size: 1rem;
-    border: 1.5px solid transparent; background: var(--card); color: var(--text); outline: none; }
-  input:focus { border-color: var(--accent); }
-  .hint { font-size: .8rem; color: var(--hint); margin-top: 4px; }
-  #captcha { margin: 18px 0 6px; min-height: 78px; }
-  button { width: 100%; margin-top: 14px; padding: 14px; border: 0; border-radius: 10px;
-    background: var(--accent); color: var(--accent-text); font-size: 1rem; font-weight: 600; }
-  button:disabled { opacity: .5; }
-  #msg { min-height: 1.4em; margin-top: 12px; color: var(--err); font-size: .9rem; }
+    flex: 1; min-width: 0; width: 100%;
+    padding: 14px; border-radius: 12px; font-size: 1rem;
+    border: 1.5px solid transparent; background: rgba(255, 255, 255, .05);
+    color: var(--text); outline: none; transition: border-color .15s, background .15s;
+  }
+  input:focus { border-color: var(--accent); background: rgba(255, 255, 255, .07); }
+  input.bad { border-color: var(--err); }
+
+  .ghost {
+    width: 52px; border: 1.5px solid var(--line); border-radius: 12px;
+    background: rgba(255, 255, 255, .04); color: var(--text);
+    font-size: 1.1rem; cursor: pointer;
+  }
+  .ghost:active { background: rgba(255, 255, 255, .1); }
+
+  .hint { font-size: .78rem; color: var(--hint); margin: 6px 0 0; }
+  .hint.bad { color: var(--err); }
+
+  #captcha { margin: 18px 0 4px; min-height: 78px; display: grid; place-items: center; }
+  .capnote { color: var(--hint); font-size: .85rem; }
+
+  button.primary {
+    width: 100%; margin-top: 16px; padding: 15px;
+    border: 0; border-radius: 14px; cursor: pointer;
+    background: linear-gradient(180deg, #3aa6ff, var(--accent));
+    color: var(--accent-text); font-size: 1rem; font-weight: 700;
+    display: flex; align-items: center; justify-content: center; gap: 10px;
+    box-shadow: 0 8px 24px rgba(47, 156, 244, .28);
+    transition: transform .08s, opacity .15s;
+  }
+  button.primary:active { transform: scale(.985); }
+  button.primary:disabled { opacity: .65; cursor: default; box-shadow: none; }
+
+  .spinner {
+    width: 18px; height: 18px; border-radius: 50%;
+    border: 2.5px solid rgba(255, 255, 255, .35);
+    border-top-color: #fff; animation: spin .8s linear infinite; display: none;
+  }
+  button.loading .spinner { display: inline-block; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  .msg { min-height: 1.5em; margin: 12px 2px 0; font-size: .88rem; color: var(--hint); }
+  .msg.ok { color: var(--ok); }
+  .msg.err { color: var(--err); }
+
+  .foot { text-align: center; color: var(--hint); font-size: .78rem; margin-top: 16px; }
 </style>
 </head>
 <body>
 <main>
-  <h1>SSH Account তৈরি</h1>
-  <p class="sub">সার্ভার: <b id="srv">-</b></p>
+  <header>
+    <div class="logo">🔐</div>
+    <h1>SSH Account তৈরি</h1>
+    <p class="sub">সার্ভার <b id="srv">—</b></p>
+  </header>
 
-  <label for="u">Username</label>
-  <input id="u" type="text" maxlength="14" autocomplete="off" autocapitalize="none" inputmode="latin">
-  <div class="hint">শুধু ইংরেজি অক্ষর ও সংখ্যা, সর্বোচ্চ ১৪ অক্ষর</div>
+  <section class="card">
+    <label for="u">Username</label>
+    <div class="row">
+      <input id="u" type="text" maxlength="14" autocomplete="off"
+             autocapitalize="none" spellcheck="false" inputmode="latin"
+             placeholder="যেমন: kamrul01">
+      <button id="rnd" class="ghost" type="button" title="র‍্যান্ডম">🎲</button>
+    </div>
+    <p class="hint" id="uh">শুধু ইংরেজি অক্ষর ও সংখ্যা, সর্বোচ্চ ১৪</p>
 
-  <label for="p">Password</label>
-  <input id="p" type="password" maxlength="32" autocomplete="off">
-  <div class="hint">শুধু ইংরেজি অক্ষর ও সংখ্যা, কোনো চিহ্ন নয়</div>
+    <label for="p">Password</label>
+    <div class="row">
+      <input id="p" type="password" maxlength="32" autocomplete="off"
+             spellcheck="false" placeholder="কমপক্ষে ৪ অক্ষর">
+      <button id="eye" class="ghost" type="button" title="দেখুন">👁️</button>
+    </div>
+    <p class="hint" id="ph">শুধু ইংরেজি অক্ষর ও সংখ্যা, কোনো চিহ্ন নয়</p>
 
-  <div id="captcha"></div>
-  <button id="go" type="button">Submit করুন</button>
-  <div id="msg" role="alert"></div>
+    <div id="captcha"><span class="capnote">CAPTCHA লোড হচ্ছে…</span></div>
+
+    <button id="go" class="primary" type="button">
+      <span class="spinner"></span><span id="goText">Submit করুন</span>
+    </button>
+    <p id="msg" class="msg" role="alert"></p>
+  </section>
+
+  <p class="foot">Submit করলে বট চ্যাটে অ্যাকাউন্টের সব তথ্য পাঠাবে</p>
 </main>
 
 <script>
-  var tg = null;
+(function () {
+  "use strict";
+
+  var $ = function (id) { return document.getElementById(id); };
   var q = new URLSearchParams(location.search);
-  var server = q.get("server") || "", type = q.get("type") || "", sitekey = q.get("sitekey") || "";
-  document.getElementById("srv").textContent = (server || "-") + (type ? " (" + type + ")" : "");
+  var server = q.get("server") || "";
+  var type = q.get("type") || "";
+  var sitekey = q.get("sitekey") || "";
 
-  function say(t) { document.getElementById("msg").textContent = t || ""; }
-  window.onerror = function (m) { say("ত্রুটি: " + m); };
+  $("srv").textContent = server ? server + (type ? " · " + type : "") : "—";
 
-  // Telegram স্ক্রিপ্ট পেজ আটকে না রেখে আলাদাভাবে লোড হয়
-  (function () {
-    var s = document.createElement("script");
-    s.src = "https://telegram.org/js/web-app.js";
-    s.onload = function () {
-      tg = window.Telegram && window.Telegram.WebApp;
-      if (tg) { tg.ready(); tg.expand(); }
-    };
-    s.onerror = function () { say("Telegram স্ক্রিপ্ট লোড হয়নি। নেট/VPN বদলে আবার খুলুন।"); };
-    document.head.appendChild(s);
-  })();
-
-  var widget = null;
-  function onHcaptcha() {
-    if (!sitekey) { say("sitekey পাওয়া যায়নি"); return; }
-    widget = hcaptcha.render("captcha", { sitekey: sitekey, theme: "dark" });
+  function say(text, kind) {
+    var m = $("msg");
+    m.textContent = text || "";
+    m.className = "msg" + (kind ? " " + kind : "");
   }
 
-  document.getElementById("go").addEventListener("click", function () {
-    var u = document.getElementById("u").value.trim();
-    var p = document.getElementById("p").value.trim();
-    if (!tg) return say("Telegram এখনও প্রস্তুত নয়, একটু পর আবার চাপুন");
-    if (!/^[A-Za-z0-9]{1,14}$/.test(u)) return say("Username শুধু ইংরেজি অক্ষর/সংখ্যা, ১–১৪ অক্ষর হতে হবে");
-    if (!/^[A-Za-z0-9]{0,32}$/.test(p)) return say("Password-এ চিহ্ন বা স্পেস দেওয়া যাবে না");
-    var token = widget === null ? "" : hcaptcha.getResponse(widget);
-    if (!token) return say("আগে CAPTCHA সম্পূর্ণ করুন");
+  /* ---------- Telegram সেতু ----------
+     আসল স্ক্রিপ্ট (telegram-web-app.js) না এলেও যেন sendData কাজ করে।
+     Telegram ক্লায়েন্ট নিজেই window.TelegramWebviewProxy দেয়। */
+  function postEvent(eventType, eventData) {
+    var s = eventData ? JSON.stringify(eventData) : "";
+    try {
+      if (window.TelegramWebviewProxy && window.TelegramWebviewProxy.postEvent) {
+        window.TelegramWebviewProxy.postEvent(eventType, s);
+        return true;
+      }
+      if (window.external && "notify" in window.external) {
+        window.external.notify(JSON.stringify({ eventType: eventType, eventData: s }));
+        return true;
+      }
+      if (window.parent && window.parent !== window) {
+        window.parent.postMessage(JSON.stringify({ eventType: eventType, eventData: s }), "*");
+        return true;
+      }
+    } catch (e) {}
+    return false;
+  }
 
-    var payload = JSON.stringify({ server: server, type: type, username: u, password: p, token: token });
-    if (new Blob([payload]).size > 4000) return say("CAPTCHA টোকেন বেশি বড়, আবার চেষ্টা করুন");
-    this.disabled = true;
-    tg.sendData(payload);
+  function shim() {
+    return {
+      initData: "", initDataUnsafe: {}, version: "6.0", platform: "unknown",
+      colorScheme: "dark", themeParams: {}, isExpanded: true,
+      viewportHeight: window.innerHeight,
+      ready: function () {}, expand: function () {},
+      close: function () { postEvent("web_app_close"); },
+      onEvent: function () {}, offEvent: function () {},
+      sendData: function (data) {
+        if (!data) throw new Error("খালি ডেটা");
+        if (!postEvent("web_app_data_send", { data: data })) {
+          throw new Error("Telegram পাওয়া যাচ্ছে না");
+        }
+      },
+      showAlert: function (t) { say(t, "err"); },
+      HapticFeedback: {
+        impactOccurred: function () {}, notificationOccurred: function () {}
+      },
+      MainButton: {
+        show: function () {}, hide: function () {}, setText: function () {},
+        onClick: function () {}, offClick: function () {},
+        enable: function () {}, disable: function () {}
+      }
+    };
+  }
+
+  function tg() {
+    var t = window.Telegram && window.Telegram.WebApp;
+    return (t && typeof t.sendData === "function") ? t : null;
+  }
+
+  var booted = false, warned = false;
+
+  function boot() {
+    if (!tg()) {
+      window.Telegram = window.Telegram || {};
+      window.Telegram.WebApp = shim();
+    }
+    var t = tg();
+    try { t.ready(); t.expand(); } catch (e) {}
+    applyTheme(t);
+    booted = true;
+    if (!warned && t.initData === "" && !window.TelegramWebviewProxy && !window.external) {
+      warned = true;
+      say("⚠️ মনে হচ্ছে Telegram-এর বাইরে খোলা হয়েছে। বটের বাটন দিয়ে খুলুন।", "err");
+    }
+  }
+
+  function applyTheme(t) {
+    try {
+      var p = (t && t.themeParams) || {};
+      var r = document.documentElement.style;
+      if (p.bg_color) r.setProperty("--bg", p.bg_color);
+      if (p.secondary_bg_color) r.setProperty("--card", p.secondary_bg_color);
+      if (p.text_color) r.setProperty("--text", p.text_color);
+      if (p.hint_color) r.setProperty("--hint", p.hint_color);
+      if (p.button_color) r.setProperty("--accent", p.button_color);
+      if (p.button_text_color) r.setProperty("--accent-text", p.button_text_color);
+    } catch (e) {}
+  }
+
+  /* আসল SDK — সঠিক নাম telegram-web-app.js (web-app.js বলে কিছু নেই) */
+  (function loadSdk() {
+    var s = document.createElement("script");
+    s.src = "https://telegram.org/js/telegram-web-app.js";
+    s.async = true;
+    s.onload = function () { boot(); };
+    s.onerror = function () { boot(); };        // ব্লক থাকলেও শিম দিয়ে চলবে
+    document.head.appendChild(s);
+    setTimeout(function () { if (!booted) boot(); }, 1200);
+  })();
+
+  /* ---------- hCaptcha ---------- */
+  var widget = null;
+  window.onHcaptcha = function () {
+    if (!sitekey) { $("captcha").innerHTML = '<span class="capnote">sitekey পাওয়া যায়নি</span>'; return; }
+    if (!window.hcaptcha) return;
+    $("captcha").innerHTML = "";
+    widget = hcaptcha.render("captcha", { sitekey: sitekey, theme: "dark" });
+  };
+
+  setTimeout(function () {
+    if (widget === null) {
+      $("captcha").innerHTML =
+        '<span class="capnote">CAPTCHA লোড হয়নি — নেট বদলে আবার খুলুন</span>';
+    }
+  }, 12000);
+
+  /* ---------- ফর্ম ---------- */
+  var U = /^[A-Za-z0-9]{1,14}$/;
+  var P = /^[A-Za-z0-9]{0,32}$/;
+
+  $("u").addEventListener("input", function () {
+    var v = this.value.trim();
+    var ok = U.test(v);
+    this.classList.toggle("bad", v.length > 0 && !ok);
+    $("uh").className = "hint" + (v.length > 0 && !ok ? " bad" : "");
+    $("uh").textContent = ok || !v
+      ? "শুধু ইংরেজি অক্ষর ও সংখ্যা, সর্বোচ্চ ১৪"
+      : "শুধু A–Z, a–z, 0–9 — চিহ্ন/স্পেস নয়";
   });
+
+  $("p").addEventListener("input", function () {
+    var v = this.value;
+    var ok = P.test(v);
+    this.classList.toggle("bad", v.length > 0 && !ok);
+    $("ph").className = "hint" + (v.length > 0 && !ok ? " bad" : "");
+    $("ph").textContent = ok
+      ? "শুধু ইংরেজি অক্ষর ও সংখ্যা, কোনো চিহ্ন নয়"
+      : "চিহ্ন/স্পেস ব্যবহার করা যাবে না";
+  });
+
+  $("eye").addEventListener("click", function () {
+    var i = $("p");
+    i.type = i.type === "password" ? "text" : "password";
+    this.textContent = i.type === "password" ? "👁️" : "🙈";
+  });
+
+  function rnd(n) {
+    var s = "abcdefghjkmnpqrstuvwxyz23456789", o = "";
+    for (var i = 0; i < n; i++) o += s[Math.floor(Math.random() * s.length)];
+    return o;
+  }
+  $("rnd").addEventListener("click", function () {
+    $("u").value = rnd(7);
+    $("p").value = rnd(10);
+    $("u").dispatchEvent(new Event("input"));
+    $("p").dispatchEvent(new Event("input"));
+    say("");
+  });
+
+  var busy = false;
+  function setBusy(on) {
+    busy = on;
+    $("go").disabled = on;
+    $("go").classList.toggle("loading", on);
+    $("goText").textContent = on ? "পাঠানো হচ্ছে…" : "Submit করুন";
+  }
+
+  $("go").addEventListener("click", function () {
+    if (busy) return;
+    var u = $("u").value.trim();
+    var p = $("p").value.trim();
+
+    if (!U.test(u)) { $("u").focus(); return say("Username: ১–১৪ অক্ষর, শুধু ইংরেজি অক্ষর/সংখ্যা", "err"); }
+    if (!P.test(p) || p.length < 4) { $("p").focus(); return say("Password: ৪–৩২ অক্ষর, চিহ্ন ছাড়া", "err"); }
+
+    var token = "";
+    try { token = (widget !== null && window.hcaptcha) ? hcaptcha.getResponse(widget) : ""; } catch (e) {}
+    if (!token) return say("আগে CAPTCHA বক্সে টিক দিন", "err");
+
+    var payload = JSON.stringify({
+      server: server, type: type, username: u, password: p, token: token
+    });
+    if (new Blob([payload]).size > 4000) return say("CAPTCHA টোকেন বেশি বড় — আবার চেষ্টা করুন", "err");
+
+    var t = tg();
+    if (!t) return say("Telegram পাওয়া যাচ্ছে না। বটের বাটন দিয়ে আবার খুলুন।", "err");
+
+    setBusy(true);
+    say("⏳ পাঠানো হচ্ছে…");
+    try {
+      t.sendData(payload);
+    } catch (e) {
+      setBusy(false);
+      return say("পাঠানো যায়নি: " + (e && e.message ? e.message : e) +
+                 " — বটের বাটন দিয়ে আবার খুলুন", "err");
+    }
+    say("✅ পাঠানো হয়েছে! বট চ্যাটে অ্যাকাউন্টের তথ্য পাঠাচ্ছে…", "ok");
+    setTimeout(function () {
+      try { if (t.close) t.close(); } catch (e) {}
+      setBusy(false);
+    }, 900);
+  });
+
+  window.addEventListener("error", function (e) {
+    say("ত্রুটি: " + (e.message || "অজানা"), "err");
+  });
+})();
 </script>
 </body>
 </html>
