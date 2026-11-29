@@ -120,13 +120,15 @@
     </div>
     <p class="hint" id="uh">শুধু ইংরেজি অক্ষর ও সংখ্যা, সর্বোচ্চ ১৪</p>
 
-    <label for="p">Password</label>
-    <div class="row">
-      <input id="p" type="password" maxlength="32" autocomplete="off"
-             spellcheck="false" placeholder="কমপক্ষে ৪ অক্ষর">
-      <button id="eye" class="ghost" type="button" title="দেখুন">👁️</button>
+    <div id="pwWrap">
+      <label for="p">Password</label>
+      <div class="row">
+        <input id="p" type="password" maxlength="32" autocomplete="off"
+               spellcheck="false" placeholder="কমপক্ষে ৪ অক্ষর">
+        <button id="eye" class="ghost" type="button" title="দেখুন">👁️</button>
+      </div>
+      <p class="hint" id="ph">শুধু ইংরেজি অক্ষর ও সংখ্যা, কোনো চিহ্ন নয়</p>
     </div>
-    <p class="hint" id="ph">শুধু ইংরেজি অক্ষর ও সংখ্যা, কোনো চিহ্ন নয়</p>
 
     <div id="captcha"><span class="capnote">CAPTCHA লোড হচ্ছে…</span></div>
 
@@ -148,8 +150,14 @@
   var server = q.get("server") || "";
   var type = q.get("type") || "";
   var sitekey = q.get("sitekey") || "";
+  var needpass = q.get("needpass") === "1";
 
   $("srv").textContent = server ? server + (type ? " · " + type : "") : "—";
+
+  // যেসব প্রোটোকলে password লাগে না (VLESS/VMess/Trojan) সেখানে ফিল্ড লুকাও
+  if (!needpass) {
+    $("pwWrap").style.display = "none";
+  }
 
   function say(text, kind) {
     var m = $("msg");
@@ -321,10 +329,10 @@
   $("go").addEventListener("click", function () {
     if (busy) return;
     var u = $("u").value.trim();
-    var p = $("p").value.trim();
+    var p = needpass ? $("p").value.trim() : "";
 
     if (!U.test(u)) { $("u").focus(); return say("Username: ১–১৪ অক্ষর, শুধু ইংরেজি অক্ষর/সংখ্যা", "err"); }
-    if (!P.test(p) || p.length < 4) { $("p").focus(); return say("Password: ৪–৩২ অক্ষর, চিহ্ন ছাড়া", "err"); }
+    if (needpass && (!P.test(p) || p.length < 4)) { $("p").focus(); return say("Password: ৪–৩২ অক্ষর, চিহ্ন ছাড়া", "err"); }
 
     var token = "";
     try { token = (widget !== null && window.hcaptcha) ? hcaptcha.getResponse(widget) : ""; } catch (e) {}
