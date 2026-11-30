@@ -10,7 +10,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>VPN Account</title>
 
-<!-- hCaptcha -->
+<!-- CAPTCHA: সাইট এখন Cloudflare Turnstile ব্যবহার করে (hCaptcha শুধু ফলব্যাক) -->
+<script src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit" async defer></script>
 <script src="https://js.hcaptcha.com/1/api.js?render=explicit" async defer></script>
 
 <style>
@@ -344,7 +345,7 @@
   <p class="foot">
     <span class="lock">🔒</span> এই ফর্মটি শুধু বটের সার্ভার-বাছাই বাটন থেকে খোলা যায়।<br>
     Submit করলে বট চ্যাটে অ্যাকাউন্টের সব তথ্য পাঠানো হবে।<br>
-    <span style="opacity:.6">Mini App v4.2</span>
+    <span style="opacity:.6">Mini App v4.3</span>
   </p>
 </main>
 
@@ -494,36 +495,67 @@
     setTimeout(function () { if (!booted) boot(); }, 1200);
   })();
 
-  /* ---------- hCaptcha ---------- */
+  /* ---------- CAPTCHA (Turnstile / hCaptcha) ---------- */
   var widget = null, capTimer = null;
+  var CAP_KIND = (CFG.sitekey.indexOf("0x") === 0) ? "turnstile" : "hcaptcha";
+
+  function capLib() {
+    return CAP_KIND === "turnstile" ? window.turnstile : window.hcaptcha;
+  }
+
+  function capToken() {
+    try {
+      var lib = capLib();
+      if (widget === null || !lib || typeof lib.getResponse !== "function") return "";
+      return lib.getResponse(widget) || "";
+    } catch (e) { return ""; }
+  }
+
+  function capReset() {
+    try {
+      var lib = capLib();
+      if (widget !== null && lib && typeof lib.reset === "function") lib.reset(widget);
+    } catch (e) {}
+  }
+
+  function capErr(msg) {
+    $("captcha").innerHTML = '<span class="capnote">' + msg + "</span>";
+  }
 
   function renderCaptcha() {
     if (widget !== null || locked) return true;
-    if (!CFG.sitekey) {
-      $("captcha").innerHTML = '<span class="capnote">sitekey পাওয়া যায়নি — বট আপডেট করুন</span>';
-      return true;
-    }
-    if (!window.hcaptcha || typeof window.hcaptcha.render !== "function") return false;
+    if (!CFG.sitekey) { capErr("sitekey পাওয়া যায়নি — বট আপডেট করুন"); return true; }
+    var lib = capLib();
+    if (!lib || typeof lib.render !== "function") return false;
     try {
       $("captcha").innerHTML = "";
-      widget = window.hcaptcha.render("captcha", {
-        sitekey: CFG.sitekey, theme: "dark", size: "normal"
-      });
+      if (CAP_KIND === "turnstile") {
+        widget = lib.render($("captcha"), {
+          sitekey: CFG.sitekey, theme: "dark", size: "normal",
+          callback: function () { stepState(); },
+          "expired-callback": function () { say("CAPTCHA-র মেয়াদ শেষ — আবার টিক দিন", "err"); },
+          "error-callback": function () { say("CAPTCHA লোড হয়নি — নেট বদলে চেষ্টা করুন", "err"); }
+        });
+      } else {
+        widget = lib.render("captcha", { sitekey: CFG.sitekey, theme: "dark", size: "normal" });
+      }
       return true;
     } catch (e) {
-      $("captcha").innerHTML = '<span class="capnote">CAPTCHA লোড হয়নি — পেজ রিফ্রেশ করুন</span>';
+      capErr("CAPTCHA লোড হয়নি — পেজ রিফ্রেশ করুন");
       return true;
     }
   }
 
-  capTimer = setInterval(function () {
-    if (renderCaptcha()) { clearInterval(capTimer); capTimer = null; }
-  }, 400);
+  function startCapTimer() {
+    if (capTimer !== null) clearInterval(capTimer);
+    capTimer = setInterval(function () {
+      if (renderCaptcha()) { clearInterval(capTimer); capTimer = null; }
+    }, 400);
+  }
+  startCapTimer();
+
   setTimeout(function () {
-    if (widget === null && !locked) {
-      $("captcha").innerHTML =
-        '<span class="capnote">CAPTCHA লোড হচ্ছে না — নেট বদলে আবার চেষ্টা করুন</span>';
-    }
+    if (widget === null && !locked) capErr("CAPTCHA লোড হচ্ছে না — নেট বদলে আবার চেষ্টা করুন");
   }, 15000);
 
   /* ---------- ফর্ম ---------- */
@@ -534,8 +566,7 @@
     var uOk = U.test($("u").value.trim());
     var pOk = !CFG.needpass || P.test($("p").value);
     $("st2").className = "step " + (uOk && pOk ? "done" : "on");
-    var capOk = false;
-    try { capOk = widget !== null && !!(window.hcaptcha && hcaptcha.getResponse(widget)); } catch (e) {}
+    var capOk = !!capToken();
     $("st3").className = "step " + (capOk ? "done" : (uOk && pOk ? "on" : ""));
   }
 
@@ -600,13 +631,12 @@
     if (!U.test(u)) { $("u").focus(); return say("Username: ১–১৪ অক্ষর, শুধু ইংরেজি অক্ষর/সংখ্যা", "err"); }
     if (CFG.needpass && !P.test(p)) { $("p").focus(); return say("Password: ৪–৩২ অক্ষর, চিহ্ন ছাড়া", "err"); }
 
-    var token = "";
-    try { token = (widget !== null && window.hcaptcha) ? hcaptcha.getResponse(widget) : ""; } catch (e) {}
+    var token = capToken();
     if (!token) return say("আগে CAPTCHA বক্সে টিক দিন", "err");
 
     var payload = JSON.stringify({
       server: CFG.server, type: CFG.type, username: u, password: p,
-      uid: CFG.uid, t: CFG.token
+      uid: CFG.uid, t: CFG.token, cap: token
     });
     if (new Blob([payload]).size > 4000) return say("CAPTCHA টোকেন বেশি বড় — আবার চেষ্টা করুন", "err");
 
@@ -630,6 +660,7 @@
     } catch (e) {}
     setTimeout(function () {
       try { if (t.close) t.close(); } catch (e) {}
+      capReset();
       setBusy(false);
     }, 1400);
   });
@@ -637,7 +668,7 @@
   setInterval(function () {
     if (widget === null) return;
     try {
-      if (window.hcaptcha && hcaptcha.getResponse(widget)) {
+      if (capToken()) {
         $("st3").className = "step done";
         $("st4").className = "step on";
       }
