@@ -1,0 +1,655 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="theme-color" content="#050810">
+<meta name="color-scheme" content="dark">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta http-equiv="Pragma" content="no-cache">
+<meta http-equiv="Expires" content="0">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>VPN Account</title>
+
+<!-- hCaptcha -->
+<script src="https://js.hcaptcha.com/1/api.js?render=explicit" async defer></script>
+
+<style>
+  :root {
+    --bg: #050810;
+    --bg-2: #0a1120;
+    --card: rgba(17, 24, 41, .78);
+    --card-2: rgba(10, 16, 30, .9);
+    --line: rgba(148, 163, 184, .14);
+    --line-2: rgba(148, 163, 184, .24);
+    --text: #f1f5f9;
+    --muted: #93a4bd;
+    --dim: #64748b;
+    --indigo: #6366f1;
+    --cyan: #22d3ee;
+    --gold: #f5c15b;
+    --ok: #34d399;
+    --err: #fb7185;
+  }
+
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+  html, body {
+    margin: 0;
+    min-height: 100%;
+    background: var(--bg);
+    color: var(--text);
+    font: 16px/1.55 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans Bengali", sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+  body::before {
+    content: "";
+    position: fixed; inset: 0;
+    background:
+      radial-gradient(60% 45% at 15% -5%, rgba(99, 102, 241, .30), transparent 70%),
+      radial-gradient(55% 40% at 95% 0%, rgba(34, 211, 238, .18), transparent 70%),
+      radial-gradient(80% 60% at 50% 110%, rgba(99, 102, 241, .12), transparent 70%);
+    pointer-events: none;
+    z-index: 0;
+  }
+  body::after {
+    content: "";
+    position: fixed; inset: 0;
+    background-image:
+      linear-gradient(rgba(148, 163, 184, .045) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(148, 163, 184, .045) 1px, transparent 1px);
+    background-size: 44px 44px;
+    mask-image: radial-gradient(70% 60% at 50% 0%, #000 0%, transparent 100%);
+    -webkit-mask-image: radial-gradient(70% 60% at 50% 0%, #000 0%, transparent 100%);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  main {
+    position: relative;
+    z-index: 1;
+    max-width: 470px;
+    margin: 0 auto;
+    padding: calc(18px + env(safe-area-inset-top)) 16px calc(34px + env(safe-area-inset-bottom));
+  }
+
+  /* ---------- top brand ---------- */
+  .top {
+    display: flex; align-items: center; justify-content: space-between;
+    margin-bottom: 20px;
+  }
+  .brand { display: flex; align-items: center; gap: 10px; }
+  .mark {
+    width: 38px; height: 38px; border-radius: 12px;
+    display: grid; place-items: center; font-size: 19px;
+    background: linear-gradient(145deg, #4f46e5, #0e7490);
+    box-shadow: 0 8px 26px rgba(79, 70, 229, .4), inset 0 1px 0 rgba(255, 255, 255, .22);
+  }
+  .brand b { display: block; font-size: .82rem; letter-spacing: .22em; font-weight: 700; }
+  .brand span { display: block; font-size: .68rem; color: var(--dim); letter-spacing: .08em; }
+  .pill {
+    font-size: .64rem; letter-spacing: .16em; font-weight: 700;
+    color: #1a1305; padding: 6px 11px; border-radius: 999px;
+    background: linear-gradient(135deg, #fde68a, var(--gold));
+    box-shadow: 0 6px 18px rgba(245, 193, 91, .28);
+  }
+
+  /* ---------- hero ---------- */
+  .hero { text-align: center; margin-bottom: 18px; }
+  .proto {
+    width: 66px; height: 66px; margin: 0 auto 12px; border-radius: 50%;
+    display: grid; place-items: center; font-size: 30px;
+    background: radial-gradient(circle at 30% 25%, rgba(99, 102, 241, .5), rgba(8, 12, 24, .9));
+    border: 1px solid rgba(129, 140, 248, .45);
+    box-shadow: 0 0 0 7px rgba(99, 102, 241, .07), 0 16px 40px rgba(0, 0, 0, .55);
+  }
+  .hero h1 { font-size: 1.3rem; margin: 0 0 3px; letter-spacing: .2px; }
+  .hero .tag { color: var(--muted); font-size: .84rem; }
+  .chips { display: flex; flex-wrap: wrap; gap: 7px; justify-content: center; margin-top: 12px; }
+  .chip {
+    display: inline-flex; align-items: center; gap: 6px;
+    font-size: .76rem; color: #cbd5e1;
+    padding: 6px 11px; border-radius: 999px;
+    background: rgba(148, 163, 184, .08);
+    border: 1px solid var(--line);
+  }
+  .chip .dot { width: 6px; height: 6px; border-radius: 50%; background: var(--ok); box-shadow: 0 0 8px var(--ok); }
+  .chip code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; color: var(--text); }
+
+  /* ---------- steps ---------- */
+  .steps {
+    display: grid; grid-template-columns: repeat(4, 1fr);
+    gap: 6px; margin: 0 2px 16px;
+  }
+  .step { text-align: center; font-size: .62rem; color: var(--dim); }
+  .step .bar {
+    height: 3px; border-radius: 99px; margin-bottom: 7px;
+    background: rgba(148, 163, 184, .14);
+    transition: background .3s, box-shadow .3s;
+  }
+  .step.done .bar { background: linear-gradient(90deg, var(--indigo), var(--cyan)); }
+  .step.on .bar { background: linear-gradient(90deg, var(--indigo), var(--cyan)); box-shadow: 0 0 12px rgba(99, 102, 241, .7); }
+  .step.done, .step.on { color: #cbd5e1; }
+
+  /* ---------- card ---------- */
+  .card {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 22px;
+    padding: 20px 17px 17px;
+    box-shadow: 0 24px 60px rgba(0, 0, 0, .45), inset 0 1px 0 rgba(255, 255, 255, .04);
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+  }
+  .card + .card { margin-top: 12px; }
+
+  label {
+    display: flex; align-items: center; justify-content: space-between;
+    margin: 0 0 8px; font-size: .72rem; letter-spacing: .12em;
+    text-transform: uppercase; color: var(--muted); font-weight: 600;
+  }
+  label .mini { font-size: .62rem; letter-spacing: .04em; text-transform: none; color: var(--dim); }
+  .field + .field { margin-top: 16px; }
+
+  .row { display: flex; gap: 8px; }
+  input[type=text], input[type=password] {
+    flex: 1; min-width: 0; width: 100%;
+    padding: 15px 14px; border-radius: 14px; font-size: 1rem;
+    font-family: inherit;
+    border: 1.5px solid rgba(148, 163, 184, .16);
+    background: var(--card-2);
+    color: var(--text);
+    outline: none;
+    transition: border-color .15s, box-shadow .15s, background .15s;
+  }
+  input::placeholder { color: #475569; }
+  input:focus {
+    border-color: rgba(99, 102, 241, .85);
+    box-shadow: 0 0 0 4px rgba(99, 102, 241, .14);
+    background: #0b1222;
+  }
+  input.bad { border-color: var(--err); box-shadow: 0 0 0 4px rgba(251, 113, 133, .12); }
+  input.good { border-color: rgba(52, 211, 153, .5); }
+
+  .ghost {
+    width: 50px; flex: 0 0 50px; border-radius: 14px; cursor: pointer;
+    border: 1.5px solid rgba(148, 163, 184, .16);
+    background: rgba(148, 163, 184, .06);
+    color: var(--text); font-size: 1.05rem;
+    transition: background .15s, transform .08s;
+  }
+  .ghost:active { background: rgba(148, 163, 184, .16); transform: scale(.96); }
+
+  .hint { font-size: .74rem; color: var(--dim); margin: 7px 2px 0; min-height: 1em; }
+  .hint.bad { color: var(--err); }
+  .hint.ok { color: var(--ok); }
+
+  .nopass {
+    display: flex; align-items: center; gap: 8px; margin-top: 14px;
+    font-size: .78rem; color: #a5f3fc;
+    background: rgba(34, 211, 238, .07);
+    border: 1px solid rgba(34, 211, 238, .22);
+    border-radius: 12px; padding: 10px 12px;
+  }
+
+  /* ---------- captcha ---------- */
+  .capwrap {
+    margin-top: 18px; padding: 14px 10px 10px;
+    border: 1px dashed rgba(148, 163, 184, .2);
+    border-radius: 16px;
+    background: rgba(5, 8, 16, .45);
+  }
+  .capwrap .caphead {
+    display: flex; align-items: center; justify-content: space-between;
+    font-size: .72rem; letter-spacing: .1em; text-transform: uppercase;
+    color: var(--muted); font-weight: 600; margin: 0 4px 10px;
+  }
+  .capwrap .caphead span { color: var(--gold); letter-spacing: .04em; text-transform: none; font-size: .68rem; }
+  #captcha { min-height: 74px; display: grid; place-items: center; }
+  .capnote { color: var(--dim); font-size: .8rem; text-align: center; padding: 8px; }
+
+  /* ---------- submit ---------- */
+  button.primary {
+    position: relative; overflow: hidden;
+    width: 100%; margin-top: 18px; padding: 16px;
+    border: 0; border-radius: 15px; cursor: pointer;
+    background: linear-gradient(120deg, #4f46e5 0%, #6366f1 45%, #06b6d4 100%);
+    color: #fff; font-family: inherit; font-size: 1rem; font-weight: 700;
+    display: flex; align-items: center; justify-content: center; gap: 10px;
+    box-shadow: 0 14px 34px rgba(79, 70, 229, .38), inset 0 1px 0 rgba(255, 255, 255, .25);
+    transition: transform .08s, filter .15s, opacity .15s;
+  }
+  button.primary:active { transform: scale(.985); filter: brightness(1.06); }
+  button.primary:disabled { opacity: .6; cursor: default; filter: grayscale(.2); }
+
+  .spinner {
+    width: 18px; height: 18px; border-radius: 50%;
+    border: 2.5px solid rgba(255, 255, 255, .3);
+    border-top-color: #fff; animation: spin .8s linear infinite; display: none;
+  }
+  button.loading .spinner { display: inline-block; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  .msg { min-height: 1.45em; margin: 12px 2px 0; font-size: .84rem; color: var(--muted); }
+  .msg.ok { color: var(--ok); }
+  .msg.err { color: var(--err); }
+
+  .foot {
+    text-align: center; color: var(--dim); font-size: .72rem;
+    margin-top: 16px; line-height: 1.7;
+  }
+  .foot .lock { color: #7dd3fc; }
+
+  /* ---------- overlays ---------- */
+  .overlay {
+    position: fixed; inset: 0; z-index: 50;
+    display: none; place-items: center; padding: 22px;
+    background: rgba(3, 6, 13, .82);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+  }
+  .overlay.show { display: grid; }
+  .panel {
+    width: 100%; max-width: 360px; text-align: center;
+    background: linear-gradient(180deg, rgba(23, 30, 51, .96), rgba(9, 14, 26, .98));
+    border: 1px solid var(--line-2);
+    border-radius: 24px; padding: 34px 24px 28px;
+    box-shadow: 0 30px 80px rgba(0, 0, 0, .7);
+    animation: pop .28s cubic-bezier(.2, .9, .3, 1.2);
+  }
+  @keyframes pop { from { transform: scale(.9); opacity: 0; } to { transform: none; opacity: 1; } }
+  .panel .icon {
+    width: 74px; height: 74px; margin: 0 auto 16px; border-radius: 50%;
+    display: grid; place-items: center; font-size: 34px;
+    border: 1px solid rgba(148, 163, 184, .25);
+    background: radial-gradient(circle at 30% 25%, rgba(99, 102, 241, .35), rgba(8, 12, 24, .9));
+  }
+  .panel .icon.ok {
+    border-color: rgba(52, 211, 153, .45);
+    background: radial-gradient(circle at 30% 25%, rgba(52, 211, 153, .3), rgba(8, 20, 16, .9));
+    box-shadow: 0 0 0 10px rgba(52, 211, 153, .06);
+  }
+  .panel h2 { font-size: 1.1rem; margin: 0 0 8px; }
+  .panel p { color: var(--muted); font-size: .86rem; margin: 0; }
+  .panel .okline { margin-top: 14px; color: var(--ok); font-size: .82rem; }
+
+  @media (prefers-reduced-motion: reduce) {
+    * { animation: none !important; transition: none !important; }
+  }
+</style>
+</head>
+<body>
+<main>
+  <div class="top">
+    <div class="brand">
+      <div class="mark">⚡</div>
+      <div><b>JANTIT VPN</b><span>FREE ACCOUNT</span></div>
+    </div>
+    <div class="pill">PREMIUM UI</div>
+  </div>
+
+  <header class="hero">
+    <div class="proto" id="protoIcon">🔐</div>
+    <h1 id="protoName">Account তৈরি</h1>
+    <p class="tag" id="tagline">সার্ভার নির্বাচন করা হয়েছে</p>
+    <div class="chips">
+      <span class="chip"><i class="dot"></i><span id="chipCountry">—</span></span>
+      <span class="chip">🖥 <code id="chipServer">—</code></span>
+    </div>
+  </header>
+
+  <div class="steps" id="steps">
+    <div class="step done"><div class="bar"></div>সার্ভার</div>
+    <div class="step on" id="st2"><div class="bar"></div>তথ্য</div>
+    <div class="step" id="st3"><div class="bar"></div>ক্যাপচা</div>
+    <div class="step" id="st4"><div class="bar"></div>তৈরি</div>
+  </div>
+
+  <section class="card" id="formCard">
+    <div class="field">
+      <label for="u">Username <span class="mini">১–১৪ অক্ষর</span></label>
+      <div class="row">
+        <input id="u" type="text" maxlength="14" autocomplete="off"
+               autocapitalize="none" spellcheck="false" inputmode="latin"
+               placeholder="যেমন: kamrul01">
+        <button id="rnd" class="ghost" type="button" title="র‍্যান্ডম নাম">🎲</button>
+      </div>
+      <p class="hint" id="uh">শুধু ইংরেজি অক্ষর ও সংখ্যা</p>
+    </div>
+
+    <div class="field" id="pwWrap">
+      <label for="p">Password <span class="mini">৪–৩২ অক্ষর</span></label>
+      <div class="row">
+        <input id="p" type="password" maxlength="32" autocomplete="off"
+               spellcheck="false" placeholder="শক্ত পাসওয়ার্ড দিন">
+        <button id="eye" class="ghost" type="button" title="দেখুন">👁️</button>
+      </div>
+      <p class="hint" id="ph">শুধু ইংরেজি অক্ষর ও সংখ্যা, চিহ্ন নয়</p>
+    </div>
+
+    <div class="nopass" id="noPassNote" style="display:none">
+      🔓 এই প্রোটোকলে পাসওয়ার্ড লাগে না — শুধু Username দিলেই হবে
+    </div>
+
+    <div class="capwrap">
+      <div class="caphead">নিরাপত্তা যাচাই <span>required</span></div>
+      <div id="captcha"><span class="capnote">CAPTCHA লোড হচ্ছে…</span></div>
+    </div>
+
+    <button id="go" class="primary" type="button">
+      <span class="spinner"></span><span id="goText">Account তৈরি করুন</span>
+    </button>
+    <p id="msg" class="msg" role="alert"></p>
+  </section>
+
+  <p class="foot">
+    <span class="lock">🔒</span> এই ফর্মটি শুধু বটের সার্ভার-বাছাই বাটন থেকে খোলা যায়।<br>
+    Submit করলে বট চ্যাটে অ্যাকাউন্টের সব তথ্য পাঠানো হবে।<br>
+    <span style="opacity:.6">Mini App v4.2</span>
+  </p>
+</main>
+
+<!-- লক স্ক্রিন: টোকেন ছাড়া খুললে -->
+<div class="overlay show" id="lockScreen">
+  <div class="panel">
+    <div class="icon">🔒</div>
+    <h2>শুধু বট থেকে খুলুন</h2>
+    <p>এই পেজটি সরাসরি খোলা যায় না।<br>
+       বটে <b>/servers</b> → প্রোটোকল → দেশ → সার্ভার বাছুন, তারপর দেখানো বাটনে চাপ দিন।</p>
+    <p class="okline" style="color:#f5c15b">নিরাপত্তার জন্য সেশন টোকেন যাচাই হয়</p>
+  </div>
+</div>
+
+<!-- সফল স্ক্রিন -->
+<div class="overlay" id="doneScreen">
+  <div class="panel">
+    <div class="icon ok">✓</div>
+    <h2>বটে পাঠানো হয়েছে</h2>
+    <p>অ্যাকাউন্ট তৈরি হচ্ছে… কিছুক্ষণের মধ্যে চ্যাটে সব তথ্য চলে আসবে।</p>
+    <p class="okline">এই উইন্ডোটি এখন বন্ধ হয়ে যাবে</p>
+  </div>
+</div>
+
+<script>
+(function () {
+  "use strict";
+
+  var $ = function (id) { return document.getElementById(id); };
+
+  /* ---------- URL প্যারামিটার ---------- */
+  var q = new URLSearchParams(location.search);
+  var CFG = {
+    server: (q.get("server") || "").trim(),
+    type: (q.get("type") || "").trim(),
+    pname: (q.get("pname") || q.get("type") || "").trim(),
+    country: (q.get("c") || "").trim(),
+    sitekey: (q.get("sitekey") || "").trim(),
+    uid: (q.get("uid") || "").trim(),
+    token: (q.get("t") || "").trim(),
+    needpass: q.get("needpass") === "1"
+  };
+  var locked = !(CFG.server && CFG.type && CFG.token && CFG.uid);
+
+  var ICONS = {
+    "SSH": "🔐", "Vless": "⚡", "V2ray": "📡", "Trojan": "🛡",
+    "XrayVless": "🚀", "IKEV2": "🔒", "OpenVPN": "🌐",
+    "PPTP": "📶", "SoftEther": "🔗"
+  };
+
+  $("protoIcon").textContent = ICONS[CFG.type] || "🔐";
+  $("protoName").textContent = CFG.pname || CFG.type || "VPN Account";
+  $("chipCountry").textContent = CFG.country || "সার্ভার";
+  $("chipServer").textContent = CFG.server || "—";
+  if (CFG.country) $("tagline").textContent = CFG.country + " · প্রস্তুত";
+  else $("tagline").textContent = "সার্ভার প্রস্তুত";
+
+  if (!CFG.needpass) {
+    $("pwWrap").style.display = "none";
+    $("noPassNote").style.display = "flex";
+  }
+
+  if (locked) {
+    $("lockScreen").classList.add("show");
+    $("formCard").style.filter = "blur(2px)";
+  } else {
+    $("lockScreen").classList.remove("show");
+  }
+
+  function say(text, kind) {
+    var m = $("msg");
+    m.textContent = text || "";
+    m.className = "msg" + (kind ? " " + kind : "");
+  }
+
+  /* ---------- Telegram সেতু ---------- */
+  function postEvent(eventType, eventData) {
+    var s = eventData ? JSON.stringify(eventData) : "";
+    try {
+      if (window.TelegramWebviewProxy && window.TelegramWebviewProxy.postEvent) {
+        window.TelegramWebviewProxy.postEvent(eventType, s);
+        return true;
+      }
+      if (window.external && "notify" in window.external) {
+        window.external.notify(JSON.stringify({ eventType: eventType, eventData: s }));
+        return true;
+      }
+      if (window.parent && window.parent !== window) {
+        window.parent.postMessage(JSON.stringify({ eventType: eventType, eventData: s }), "*");
+        return true;
+      }
+    } catch (e) {}
+    return false;
+  }
+
+  function shim() {
+    return {
+      initData: "", initDataUnsafe: {}, version: "6.0", platform: "unknown",
+      colorScheme: "dark", themeParams: {}, isExpanded: true,
+      viewportHeight: window.innerHeight,
+      ready: function () {}, expand: function () {},
+      close: function () { postEvent("web_app_close"); },
+      onEvent: function () {}, offEvent: function () {},
+      sendData: function (data) {
+        if (!data) throw new Error("খালি ডেটা");
+        if (!postEvent("web_app_data_send", { data: data })) {
+          throw new Error("Telegram পাওয়া যাচ্ছে না");
+        }
+      },
+      showAlert: function (t) { say(t, "err"); },
+      HapticFeedback: {
+        impactOccurred: function () {},
+        notificationOccurred: function () {}
+      },
+      MainButton: {
+        show: function () {}, hide: function () {}, setText: function () {},
+        onClick: function () {}, offClick: function () {},
+        enable: function () {}, disable: function () {}
+      }
+    };
+  }
+
+  function tg() {
+    var t = window.Telegram && window.Telegram.WebApp;
+    return (t && typeof t.sendData === "function") ? t : null;
+  }
+
+  var booted = false;
+  function boot() {
+    if (!tg()) {
+      window.Telegram = window.Telegram || {};
+      window.Telegram.WebApp = shim();
+    }
+    var t = tg();
+    try { t.ready(); t.expand(); } catch (e) {}
+    try { if (t.setHeaderColor) t.setHeaderColor("#050810"); } catch (e) {}
+    booted = true;
+  }
+
+  (function loadSdk() {
+    var s = document.createElement("script");
+    s.src = "https://telegram.org/js/telegram-web-app.js";
+    s.async = true;
+    s.onload = boot;
+    s.onerror = boot;
+    document.head.appendChild(s);
+    setTimeout(function () { if (!booted) boot(); }, 1200);
+  })();
+
+  /* ---------- hCaptcha ---------- */
+  var widget = null, capTimer = null;
+
+  function renderCaptcha() {
+    if (widget !== null || locked) return true;
+    if (!CFG.sitekey) {
+      $("captcha").innerHTML = '<span class="capnote">sitekey পাওয়া যায়নি — বট আপডেট করুন</span>';
+      return true;
+    }
+    if (!window.hcaptcha || typeof window.hcaptcha.render !== "function") return false;
+    try {
+      $("captcha").innerHTML = "";
+      widget = window.hcaptcha.render("captcha", {
+        sitekey: CFG.sitekey, theme: "dark", size: "normal"
+      });
+      return true;
+    } catch (e) {
+      $("captcha").innerHTML = '<span class="capnote">CAPTCHA লোড হয়নি — পেজ রিফ্রেশ করুন</span>';
+      return true;
+    }
+  }
+
+  capTimer = setInterval(function () {
+    if (renderCaptcha()) { clearInterval(capTimer); capTimer = null; }
+  }, 400);
+  setTimeout(function () {
+    if (widget === null && !locked) {
+      $("captcha").innerHTML =
+        '<span class="capnote">CAPTCHA লোড হচ্ছে না — নেট বদলে আবার চেষ্টা করুন</span>';
+    }
+  }, 15000);
+
+  /* ---------- ফর্ম ---------- */
+  var U = /^[A-Za-z0-9]{1,14}$/;
+  var P = /^[A-Za-z0-9]{4,32}$/;
+
+  function stepState() {
+    var uOk = U.test($("u").value.trim());
+    var pOk = !CFG.needpass || P.test($("p").value);
+    $("st2").className = "step " + (uOk && pOk ? "done" : "on");
+    var capOk = false;
+    try { capOk = widget !== null && !!(window.hcaptcha && hcaptcha.getResponse(widget)); } catch (e) {}
+    $("st3").className = "step " + (capOk ? "done" : (uOk && pOk ? "on" : ""));
+  }
+
+  $("u").addEventListener("input", function () {
+    var v = this.value.trim();
+    var okk = U.test(v);
+    this.classList.toggle("bad", v.length > 0 && !okk);
+    this.classList.toggle("good", okk);
+    $("uh").className = "hint" + (v.length > 0 && !okk ? " bad" : (okk ? " ok" : ""));
+    $("uh").textContent = okk
+      ? "ঠিক আছে ✓"
+      : (v ? "শুধু A–Z, a–z, 0–9 — চিহ্ন/স্পেস নয়" : "শুধু ইংরেজি অক্ষর ও সংখ্যা");
+    stepState();
+  });
+
+  $("p").addEventListener("input", function () {
+    var v = this.value;
+    var okk = P.test(v);
+    this.classList.toggle("bad", v.length > 0 && !okk);
+    this.classList.toggle("good", okk);
+    $("ph").className = "hint" + (v.length > 0 && !okk ? " bad" : (okk ? " ok" : ""));
+    $("ph").textContent = okk
+      ? "ঠিক আছে ✓"
+      : (v ? "৪–৩২ অক্ষর, চিহ্ন/স্পেস নয়" : "শুধু ইংরেজি অক্ষর ও সংখ্যা, চিহ্ন নয়");
+    stepState();
+  });
+
+  $("eye").addEventListener("click", function () {
+    var i = $("p");
+    i.type = i.type === "password" ? "text" : "password";
+    this.textContent = i.type === "password" ? "👁️" : "🙈";
+  });
+
+  function rnd(n) {
+    var s = "abcdefghjkmnpqrstuvwxyz23456789", o = "";
+    for (var i = 0; i < n; i++) o += s[Math.floor(Math.random() * s.length)];
+    return o;
+  }
+  $("rnd").addEventListener("click", function () {
+    $("u").value = rnd(7);
+    if (CFG.needpass) $("p").value = rnd(10);
+    $("u").dispatchEvent(new Event("input"));
+    $("p").dispatchEvent(new Event("input"));
+    say("");
+  });
+
+  var busy = false;
+  function setBusy(on) {
+    busy = on;
+    $("go").disabled = on;
+    $("go").classList.toggle("loading", on);
+    $("goText").textContent = on ? "পাঠানো হচ্ছে…" : "Account তৈরি করুন";
+  }
+
+  $("go").addEventListener("click", function () {
+    if (busy) return;
+    if (locked) { $("lockScreen").classList.add("show"); return; }
+
+    var u = $("u").value.trim();
+    var p = CFG.needpass ? $("p").value : "";
+
+    if (!U.test(u)) { $("u").focus(); return say("Username: ১–১৪ অক্ষর, শুধু ইংরেজি অক্ষর/সংখ্যা", "err"); }
+    if (CFG.needpass && !P.test(p)) { $("p").focus(); return say("Password: ৪–৩২ অক্ষর, চিহ্ন ছাড়া", "err"); }
+
+    var token = "";
+    try { token = (widget !== null && window.hcaptcha) ? hcaptcha.getResponse(widget) : ""; } catch (e) {}
+    if (!token) return say("আগে CAPTCHA বক্সে টিক দিন", "err");
+
+    var payload = JSON.stringify({
+      server: CFG.server, type: CFG.type, username: u, password: p,
+      uid: CFG.uid, t: CFG.token
+    });
+    if (new Blob([payload]).size > 4000) return say("CAPTCHA টোকেন বেশি বড় — আবার চেষ্টা করুন", "err");
+
+    var t = tg();
+    if (!t) return say("Telegram পাওয়া যাচ্ছে না। বটের বাটন দিয়ে আবার খুলুন।", "err");
+
+    $("st4").className = "step on";
+    setBusy(true);
+    say("⏳ পাঠানো হচ্ছে…");
+    try {
+      t.sendData(payload);
+    } catch (e) {
+      setBusy(false);
+      return say("পাঠানো যায়নি: " + (e && e.message ? e.message : e) +
+                 " — বটের বাটন দিয়ে আবার খুলুন", "err");
+    }
+
+    $("doneScreen").classList.add("show");
+    try {
+      if (t.HapticFeedback) t.HapticFeedback.notificationOccurred("success");
+    } catch (e) {}
+    setTimeout(function () {
+      try { if (t.close) t.close(); } catch (e) {}
+      setBusy(false);
+    }, 1400);
+  });
+
+  setInterval(function () {
+    if (widget === null) return;
+    try {
+      if (window.hcaptcha && hcaptcha.getResponse(widget)) {
+        $("st3").className = "step done";
+        $("st4").className = "step on";
+      }
+    } catch (e) {}
+  }, 700);
+
+  window.addEventListener("error", function (e) {
+    if (e && e.message) say("ত্রুটি: " + e.message, "err");
+  });
+
+  stepState();
+})();
+</script>
+</body>
+</html>
