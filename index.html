@@ -10,8 +10,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>VPN Account</title>
 
-<!-- CAPTCHA: সাইট এখন Cloudflare Turnstile ব্যবহার করে (hCaptcha শুধু ফলব্যাক) -->
-<script src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit" async defer></script>
+<!-- hCaptcha -->
 <script src="https://js.hcaptcha.com/1/api.js?render=explicit" async defer></script>
 
 <style>
@@ -331,7 +330,7 @@
       🔓 এই প্রোটোকলে পাসওয়ার্ড লাগে না — শুধু Username দিলেই হবে
     </div>
 
-    <div class="capwrap">
+    <div class="capwrap" id="capWrap">
       <div class="caphead">নিরাপত্তা যাচাই <span>required</span></div>
       <div id="captcha"><span class="capnote">CAPTCHA লোড হচ্ছে…</span></div>
     </div>
@@ -345,7 +344,7 @@
   <p class="foot">
     <span class="lock">🔒</span> এই ফর্মটি শুধু বটের সার্ভার-বাছাই বাটন থেকে খোলা যায়।<br>
     Submit করলে বট চ্যাটে অ্যাকাউন্টের সব তথ্য পাঠানো হবে।<br>
-    <span style="opacity:.6">Mini App v4.3</span>
+    <span style="opacity:.6">Mini App v4.5</span>
   </p>
 </main>
 
@@ -497,24 +496,19 @@
 
   /* ---------- CAPTCHA (Turnstile / hCaptcha) ---------- */
   var widget = null, capTimer = null;
-  var CAP_KIND = (CFG.sitekey.indexOf("0x") === 0) ? "turnstile" : "hcaptcha";
-
-  function capLib() {
-    return CAP_KIND === "turnstile" ? window.turnstile : window.hcaptcha;
-  }
 
   function capToken() {
     try {
-      var lib = capLib();
-      if (widget === null || !lib || typeof lib.getResponse !== "function") return "";
-      return lib.getResponse(widget) || "";
+      if (widget === null || !window.hcaptcha) return "";
+      return window.hcaptcha.getResponse(widget) || "";
     } catch (e) { return ""; }
   }
 
   function capReset() {
     try {
-      var lib = capLib();
-      if (widget !== null && lib && typeof lib.reset === "function") lib.reset(widget);
+      if (widget !== null && window.hcaptcha && window.hcaptcha.reset) {
+        window.hcaptcha.reset(widget);
+      }
     } catch (e) {}
   }
 
@@ -525,20 +519,12 @@
   function renderCaptcha() {
     if (widget !== null || locked) return true;
     if (!CFG.sitekey) { capErr("sitekey পাওয়া যায়নি — বট আপডেট করুন"); return true; }
-    var lib = capLib();
-    if (!lib || typeof lib.render !== "function") return false;
+    if (!window.hcaptcha || typeof window.hcaptcha.render !== "function") return false;
     try {
       $("captcha").innerHTML = "";
-      if (CAP_KIND === "turnstile") {
-        widget = lib.render($("captcha"), {
-          sitekey: CFG.sitekey, theme: "dark", size: "normal",
-          callback: function () { stepState(); },
-          "expired-callback": function () { say("CAPTCHA-র মেয়াদ শেষ — আবার টিক দিন", "err"); },
-          "error-callback": function () { say("CAPTCHA লোড হয়নি — নেট বদলে চেষ্টা করুন", "err"); }
-        });
-      } else {
-        widget = lib.render("captcha", { sitekey: CFG.sitekey, theme: "dark", size: "normal" });
-      }
+      widget = window.hcaptcha.render("captcha", {
+        sitekey: CFG.sitekey, theme: "dark", size: "normal"
+      });
       return true;
     } catch (e) {
       capErr("CAPTCHA লোড হয়নি — পেজ রিফ্রেশ করুন");
