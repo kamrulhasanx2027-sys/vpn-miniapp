@@ -164,14 +164,20 @@
     transition: background .15s, transform .08s;
   }
   .ghost:active { background: rgba(148, 163, 184, .16); transform: scale(.96); }
-  .generate {
-    width: auto; min-width: 74px; padding: 0 12px; flex: 0 0 auto;
+  .icon-button {
+    width: 46px; height: 46px; flex: 0 0 46px; padding: 0;
     border-radius: 14px; cursor: pointer; border: 1.5px solid rgba(45, 224, 176, .28);
-    background: rgba(45, 224, 176, .08); color: var(--cyan); font: inherit;
-    font-size: .72rem; font-weight: 700; transition: background .15s, transform .08s;
+    background: rgba(45, 224, 176, .08); color: var(--cyan);
+    display: grid; place-items: center; transition: background .15s, transform .08s;
   }
-  .generate:active { background: rgba(45, 224, 176, .18); transform: scale(.96); }
-  .generate:disabled { opacity: .45; cursor: not-allowed; }
+  .icon-button:active { background: rgba(45, 224, 176, .18); transform: scale(.96); }
+  .icon-button:disabled { opacity: .45; cursor: not-allowed; }
+  .random-mark { width: 19px; height: 19px; position: relative; }
+  .random-mark::before, .random-mark::after { content: ""; position: absolute; border: 2px solid currentColor; }
+  .random-mark::before { width: 11px; height: 11px; left: 1px; top: 1px; border-radius: 50%; border-right-color: transparent; }
+  .random-mark::after { width: 5px; height: 5px; right: 0; bottom: 0; transform: rotate(45deg); border-left: 0; border-bottom: 0; }
+  .eye-mark { position: relative; width: 20px; height: 13px; border: 2px solid currentColor; border-radius: 50% / 60%; }
+  .eye-mark::after { content: ""; position: absolute; width: 5px; height: 5px; left: 5px; top: 2px; border-radius: 50%; background: currentColor; }
 
   .hint { font-size: .74rem; color: var(--dim); margin: 7px 2px 0; min-height: 1em; }
   .hint.bad { color: var(--err); }
@@ -312,7 +318,7 @@
         <input id="u" type="text" maxlength="14" autocomplete="off"
                autocapitalize="none" spellcheck="false" inputmode="latin"
                placeholder="যেমন: kamrul01">
-        <button id="userGen" class="generate" type="button">Generate</button>
+        <button id="generateAll" class="icon-button" type="button" aria-label="Generate credentials" title="Generate credentials"><span class="random-mark" aria-hidden="true"></span></button>
       </div>
       <p class="hint" id="uh">শুধু ইংরেজি অক্ষর ও সংখ্যা</p>
     </div>
@@ -322,8 +328,7 @@
       <div class="row">
         <input id="p" type="password" maxlength="32" autocomplete="off"
                spellcheck="false" placeholder="শক্ত পাসওয়ার্ড দিন">
-        <button id="passGen" class="generate" type="button">Generate</button>
-        <button id="eye" class="ghost" type="button" title="দেখুন">Show</button>
+        <button id="eye" class="icon-button" type="button" aria-label="Show password" title="Show password"><span class="eye-mark" aria-hidden="true"></span></button>
       </div>
       <p class="hint" id="ph">শুধু ইংরেজি অক্ষর ও সংখ্যা, চিহ্ন নয়</p>
     </div>
@@ -563,18 +568,17 @@
 
   function setupGenerators() {
     var supported = window.crypto && typeof window.crypto.getRandomValues === "function";
-    [$("userGen"), $("passGen")].forEach(function (button) {
-      button.disabled = !supported;
-      button.title = supported ? "নিরাপদ random তৈরি করুন" : "নিরাপদ generator পাওয়া যায়নি";
-    });
+    var button = $("generateAll");
+    button.disabled = !supported;
+    button.title = supported ? "নিরাপদ random credentials" : "নিরাপদ generator পাওয়া যায়নি";
     if (!supported) return;
-    $("userGen").addEventListener("click", function () {
-      try { $("u").value = generateCredential(USERNAME_LENGTH); $("u").dispatchEvent(new Event("input")); }
-      catch (e) { say(e.message, "err"); }
-    });
-    $("passGen").addEventListener("click", function () {
-      try { $("p").value = generateCredential(PASSWORD_LENGTH); $("p").dispatchEvent(new Event("input")); }
-      catch (e) { say(e.message, "err"); }
+    button.addEventListener("click", function () {
+      try {
+        $("u").value = generateCredential(USERNAME_LENGTH);
+        $("p").value = generateCredential(PASSWORD_LENGTH);
+        $("u").dispatchEvent(new Event("input"));
+        $("p").dispatchEvent(new Event("input"));
+      } catch (e) { say(e.message, "err"); }
     });
   }
   setupGenerators();
@@ -604,7 +608,7 @@
   $("eye").addEventListener("click", function () {
     var i = $("p");
     i.type = i.type === "password" ? "text" : "password";
-    this.textContent = i.type === "password" ? "Show" : "Hide";
+    this.setAttribute("aria-label", i.type === "password" ? "Show password" : "Hide password");
   });
 
   var busy = false;
