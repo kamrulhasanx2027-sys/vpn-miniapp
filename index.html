@@ -107,34 +107,6 @@
   }
   .hero h1 { font-size: 1.3rem; margin: 0 0 3px; letter-spacing: .2px; }
   .hero .tag { color: var(--muted); font-size: .84rem; }
-  .chips { display: flex; flex-wrap: wrap; gap: 7px; justify-content: center; margin-top: 12px; }
-  .chip {
-    display: inline-flex; align-items: center; gap: 6px;
-    font-size: .76rem; color: #cbd5e1;
-    padding: 6px 11px; border-radius: 999px;
-    background: rgba(148, 163, 184, .08);
-    border: 1px solid var(--line);
-    transition: transform .2s ease, border-color .2s ease, background .2s ease;
-  }
-  .chip:hover { transform: translateY(-2px); border-color: rgba(45, 224, 176, .4); background: rgba(45, 224, 176, .1); }
-  .chip .dot { width: 6px; height: 6px; border-radius: 50%; background: var(--ok); box-shadow: 0 0 8px var(--ok); }
-  .chip code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; color: var(--text); }
-
-  /* ---------- steps ---------- */
-  .steps {
-    display: grid; grid-template-columns: repeat(4, 1fr);
-    gap: 6px; margin: 0 2px 16px;
-  }
-  .step { text-align: center; font-size: .62rem; color: var(--dim); }
-  .step .bar {
-    height: 3px; border-radius: 99px; margin-bottom: 7px;
-    background: rgba(148, 163, 184, .14);
-    transition: background .3s, box-shadow .3s;
-  }
-  .step.done .bar { background: linear-gradient(90deg, var(--indigo), var(--cyan)); }
-  .step.on .bar { background: linear-gradient(90deg, var(--indigo), var(--cyan)); box-shadow: 0 0 12px rgba(99, 102, 241, .7); }
-  .step.done, .step.on { color: #cbd5e1; }
-
   /* ---------- card ---------- */
   .card {
     background: var(--card);
@@ -310,18 +282,7 @@
     <div class="proto" id="protoIcon">🔐</div>
     <h1 id="protoName">Account তৈরি</h1>
     <p class="tag" id="tagline">সার্ভার প্রস্তুত</p>
-    <div class="chips">
-      <span class="chip"><i class="dot"></i><span id="chipCountry">—</span></span>
-      <span class="chip">🖥 <code id="chipServer">—</code></span>
-    </div>
   </header>
-
-  <div class="steps" id="steps">
-    <div class="step done"><div class="bar"></div>সার্ভার</div>
-    <div class="step on" id="st2"><div class="bar"></div>তথ্য</div>
-    <div class="step" id="st3"><div class="bar"></div>ক্যাপচা</div>
-    <div class="step" id="st4"><div class="bar"></div>তৈরি</div>
-  </div>
 
   <section class="card" id="formCard">
     <div class="field">
@@ -330,7 +291,6 @@
         <input id="u" type="text" maxlength="14" autocomplete="off"
                autocapitalize="none" spellcheck="false" inputmode="latin"
                placeholder="যেমন: kamrul01">
-        <button id="rnd" class="ghost" type="button" title="র‍্যান্ডম নাম">🎲</button>
       </div>
       <p class="hint" id="uh">শুধু ইংরেজি অক্ষর ও সংখ্যা</p>
     </div>
@@ -361,8 +321,7 @@
   </section>
 
   <p class="foot">
-    <span class="lock">🔒</span> এই ফর্মটি শুধু বটের সার্ভার-বাছাই বাটন থেকে খোলা যায়।<br>
-    Submit করলে তথ্য নিরাপদে বটে পাঠানো হবে।
+    <span class="lock">◆</span> Secure session · Telegram verified
   </p>
 </main>
 
@@ -415,8 +374,6 @@
 
   $("protoIcon").textContent = ICONS[CFG.type] || "🔐";
   $("protoName").textContent = CFG.pname || CFG.type || "VPN Account";
-  $("chipCountry").textContent = CFG.country || "সার্ভার";
-  $("chipServer").textContent = CFG.server || "—";
   if (CFG.country) $("tagline").textContent = CFG.country + " · প্রস্তুত";
   else $("tagline").textContent = "সার্ভার প্রস্তুত";
 
@@ -566,14 +523,6 @@
   var U = /^[A-Za-z0-9]{1,14}$/;
   var P = /^[A-Za-z0-9]{4,32}$/;
 
-  function stepState() {
-    var uOk = U.test($("u").value.trim());
-    var pOk = !CFG.needpass || P.test($("p").value);
-    $("st2").className = "step " + (uOk && pOk ? "done" : "on");
-    var capOk = !!capToken();
-    $("st3").className = "step " + (capOk ? "done" : (uOk && pOk ? "on" : ""));
-  }
-
   $("u").addEventListener("input", function () {
     var v = this.value.trim();
     var okk = U.test(v);
@@ -583,7 +532,6 @@
     $("uh").textContent = okk
       ? "ঠিক আছে ✓"
       : (v ? "শুধু A–Z, a–z, 0–9 — চিহ্ন/স্পেস নয়" : "শুধু ইংরেজি অক্ষর ও সংখ্যা");
-    stepState();
   });
 
   $("p").addEventListener("input", function () {
@@ -595,26 +543,12 @@
     $("ph").textContent = okk
       ? "ঠিক আছে ✓"
       : (v ? "৪–৩২ অক্ষর, চিহ্ন/স্পেস নয়" : "শুধু ইংরেজি অক্ষর ও সংখ্যা, চিহ্ন নয়");
-    stepState();
   });
 
   $("eye").addEventListener("click", function () {
     var i = $("p");
     i.type = i.type === "password" ? "text" : "password";
     this.textContent = i.type === "password" ? "👁️" : "🙈";
-  });
-
-  function rnd(n) {
-    var s = "abcdefghjkmnpqrstuvwxyz23456789", o = "";
-    for (var i = 0; i < n; i++) o += s[Math.floor(Math.random() * s.length)];
-    return o;
-  }
-  $("rnd").addEventListener("click", function () {
-    $("u").value = rnd(7);
-    if (CFG.needpass) $("p").value = rnd(10);
-    $("u").dispatchEvent(new Event("input"));
-    $("p").dispatchEvent(new Event("input"));
-    say("");
   });
 
   var busy = false;
@@ -648,7 +582,6 @@
     var t = tg();
     if (!t) return say("Telegram পাওয়া যাচ্ছে না। বটের বাটন দিয়ে আবার খুলুন।", "err");
 
-    $("st4").className = "step on";
     setBusy(true);
     say("⏳ পাঠানো হচ্ছে…");
     try {
@@ -674,8 +607,6 @@
     if (widget === null) return;
     try {
       if (capToken()) {
-        $("st3").className = "step done";
-        $("st4").className = "step on";
       }
     } catch (e) {}
   }, 700);
@@ -684,7 +615,6 @@
     if (e && e.message) say("ত্রুটি: " + e.message, "err");
   });
 
-  stepState();
 })();
 </script>
 </body>
