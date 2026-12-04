@@ -86,6 +86,10 @@
     box-shadow: 0 8px 26px rgba(45, 224, 176, .28), inset 0 1px 0 rgba(255, 255, 255, .28);
     animation: markFloat 4s ease-in-out infinite;
   }
+  .mark::before {
+    content: ""; width: 15px; height: 18px; border: 2px solid rgba(255,255,255,.9);
+    border-radius: 8px 8px 10px 10px; transform: rotate(45deg) scale(.72);
+  }
   .brand b { display: block; font-size: .82rem; letter-spacing: .22em; font-weight: 700; }
   .brand span { display: block; font-size: .68rem; color: var(--dim); letter-spacing: .08em; }
   .pill {
@@ -104,6 +108,10 @@
     border: 1px solid rgba(119, 255, 216, .48);
     box-shadow: 0 0 0 7px rgba(45, 224, 176, .08), 0 16px 40px rgba(0, 0, 0, .55);
     animation: protoPulse 3.2s ease-in-out infinite;
+  }
+  .proto-mark::before {
+    content: ""; width: 24px; height: 28px; border: 2px solid var(--cyan);
+    border-radius: 12px 12px 14px 14px; box-shadow: inset 0 -5px 0 rgba(45,224,176,.16);
   }
   .hero h1 { font-size: 1.3rem; margin: 0 0 3px; letter-spacing: .2px; }
   .hero .tag { color: var(--muted); font-size: .84rem; }
@@ -156,6 +164,14 @@
     transition: background .15s, transform .08s;
   }
   .ghost:active { background: rgba(148, 163, 184, .16); transform: scale(.96); }
+  .generate {
+    width: auto; min-width: 74px; padding: 0 12px; flex: 0 0 auto;
+    border-radius: 14px; cursor: pointer; border: 1.5px solid rgba(45, 224, 176, .28);
+    background: rgba(45, 224, 176, .08); color: var(--cyan); font: inherit;
+    font-size: .72rem; font-weight: 700; transition: background .15s, transform .08s;
+  }
+  .generate:active { background: rgba(45, 224, 176, .18); transform: scale(.96); }
+  .generate:disabled { opacity: .45; cursor: not-allowed; }
 
   .hint { font-size: .74rem; color: var(--dim); margin: 7px 2px 0; min-height: 1em; }
   .hint.bad { color: var(--err); }
@@ -228,7 +244,8 @@
     text-align: center; color: var(--dim); font-size: .72rem;
     margin-top: 16px; line-height: 1.7;
   }
-  .foot .lock { color: #7dd3fc; }
+  .foot .lock { display: inline-block; width: 9px; height: 9px; margin-right: 5px;
+    border: 1.5px solid #7dd3fc; border-radius: 3px; vertical-align: -1px; }
 
   /* ---------- overlays ---------- */
   .overlay {
@@ -259,6 +276,10 @@
     background: radial-gradient(circle at 30% 25%, rgba(52, 211, 153, .3), rgba(8, 20, 16, .9));
     box-shadow: 0 0 0 10px rgba(52, 211, 153, .06);
   }
+  .shield-mark::before { content: ""; width: 25px; height: 30px; border: 2px solid var(--cyan);
+    border-radius: 13px 13px 16px 16px; }
+  .check-mark::before { content: ""; width: 18px; height: 9px; border-left: 3px solid var(--ok);
+    border-bottom: 3px solid var(--ok); transform: rotate(-45deg) translate(2px, -2px); }
   .panel h2 { font-size: 1.1rem; margin: 0 0 8px; }
   .panel p { color: var(--muted); font-size: .86rem; margin: 0; }
   .panel .okline { margin-top: 14px; color: var(--ok); font-size: .82rem; }
@@ -272,14 +293,14 @@
 <main>
   <div class="top">
     <div class="brand">
-      <div class="mark">⚡</div>
+      <div class="mark" aria-hidden="true"></div>
       <div><b>JANTIT VPN</b><span>FREE ACCOUNT</span></div>
     </div>
     <div class="pill">LIVE</div>
   </div>
 
   <header class="hero">
-    <div class="proto" id="protoIcon">🔐</div>
+    <div class="proto proto-mark" id="protoIcon" aria-hidden="true"></div>
     <h1 id="protoName">Account তৈরি</h1>
     <p class="tag" id="tagline">সার্ভার প্রস্তুত</p>
   </header>
@@ -291,6 +312,7 @@
         <input id="u" type="text" maxlength="14" autocomplete="off"
                autocapitalize="none" spellcheck="false" inputmode="latin"
                placeholder="যেমন: kamrul01">
+        <button id="userGen" class="generate" type="button">Generate</button>
       </div>
       <p class="hint" id="uh">শুধু ইংরেজি অক্ষর ও সংখ্যা</p>
     </div>
@@ -300,13 +322,14 @@
       <div class="row">
         <input id="p" type="password" maxlength="32" autocomplete="off"
                spellcheck="false" placeholder="শক্ত পাসওয়ার্ড দিন">
-        <button id="eye" class="ghost" type="button" title="দেখুন">👁️</button>
+        <button id="passGen" class="generate" type="button">Generate</button>
+        <button id="eye" class="ghost" type="button" title="দেখুন">Show</button>
       </div>
       <p class="hint" id="ph">শুধু ইংরেজি অক্ষর ও সংখ্যা, চিহ্ন নয়</p>
     </div>
 
     <div class="nopass" id="noPassNote" style="display:none">
-      🔓 এই প্রোটোকলে পাসওয়ার্ড লাগে না — শুধু Username দিলেই হবে
+      এই প্রোটোকলে পাসওয়ার্ড লাগে না — শুধু Username দিলেই হবে
     </div>
 
     <div class="capwrap" id="capWrap">
@@ -321,14 +344,14 @@
   </section>
 
   <p class="foot">
-    <span class="lock">◆</span> Secure session · Telegram verified
+    <span class="lock" aria-hidden="true"></span> Secure session · Telegram verified
   </p>
 </main>
 
 <!-- লক স্ক্রিন: টোকেন ছাড়া খুললে -->
 <div class="overlay show" id="lockScreen">
   <div class="panel">
-    <div class="icon">🔒</div>
+    <div class="icon shield-mark" aria-hidden="true"></div>
     <h2>শুধু বট থেকে খুলুন</h2>
     <p>এই পেজটি সরাসরি খোলা যায় না।<br>
        বটে <b>/servers</b> → প্রোটোকল → দেশ → সার্ভার বাছুন, তারপর দেখানো বাটনে চাপ দিন।</p>
@@ -339,7 +362,7 @@
 <!-- সফল স্ক্রিন -->
 <div class="overlay" id="doneScreen">
   <div class="panel">
-    <div class="icon ok">✓</div>
+    <div class="icon ok check-mark" aria-hidden="true"></div>
     <h2>বটে পাঠানো হয়েছে</h2>
     <p>অ্যাকাউন্ট তৈরি হচ্ছে… কিছুক্ষণের মধ্যে চ্যাটে সব তথ্য চলে আসবে।</p>
     <p class="okline">এই উইন্ডোটি এখন বন্ধ হয়ে যাবে</p>
@@ -366,13 +389,7 @@
   };
   var locked = !(CFG.server && CFG.type && CFG.token && CFG.uid);
 
-  var ICONS = {
-    "SSH": "🔐", "Vless": "⚡", "V2ray": "📡", "Trojan": "🛡",
-    "XrayVless": "🚀", "IKEV2": "🔒", "OpenVPN": "🌐",
-    "PPTP": "📶", "SoftEther": "🔗"
-  };
-
-  $("protoIcon").textContent = ICONS[CFG.type] || "🔐";
+  $("protoIcon").setAttribute("data-protocol", CFG.type || "VPN");
   $("protoName").textContent = CFG.pname || CFG.type || "VPN Account";
   if (CFG.country) $("tagline").textContent = CFG.country + " · প্রস্তুত";
   else $("tagline").textContent = "সার্ভার প্রস্তুত";
@@ -522,6 +539,45 @@
   /* ---------- ফর্ম ---------- */
   var U = /^[A-Za-z0-9]{1,14}$/;
   var P = /^[A-Za-z0-9]{4,32}$/;
+  var CREDENTIAL_CHARS = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789";
+  var USERNAME_LENGTH = 10;
+  var PASSWORD_LENGTH = 16;
+
+  function secureIndex(limit) {
+    if (!window.crypto || typeof window.crypto.getRandomValues !== "function") {
+      throw new Error("নিরাপদ random generator পাওয়া যায়নি");
+    }
+    var max = 0x100000000 - (0x100000000 % limit);
+    var buf = new Uint32Array(1);
+    do { window.crypto.getRandomValues(buf); } while (buf[0] >= max);
+    return buf[0] % limit;
+  }
+
+  function generateCredential(length) {
+    var result = "";
+    for (var i = 0; i < length; i++) {
+      result += CREDENTIAL_CHARS.charAt(secureIndex(CREDENTIAL_CHARS.length));
+    }
+    return result;
+  }
+
+  function setupGenerators() {
+    var supported = window.crypto && typeof window.crypto.getRandomValues === "function";
+    [$("userGen"), $("passGen")].forEach(function (button) {
+      button.disabled = !supported;
+      button.title = supported ? "নিরাপদ random তৈরি করুন" : "নিরাপদ generator পাওয়া যায়নি";
+    });
+    if (!supported) return;
+    $("userGen").addEventListener("click", function () {
+      try { $("u").value = generateCredential(USERNAME_LENGTH); $("u").dispatchEvent(new Event("input")); }
+      catch (e) { say(e.message, "err"); }
+    });
+    $("passGen").addEventListener("click", function () {
+      try { $("p").value = generateCredential(PASSWORD_LENGTH); $("p").dispatchEvent(new Event("input")); }
+      catch (e) { say(e.message, "err"); }
+    });
+  }
+  setupGenerators();
 
   $("u").addEventListener("input", function () {
     var v = this.value.trim();
@@ -530,7 +586,7 @@
     this.classList.toggle("good", okk);
     $("uh").className = "hint" + (v.length > 0 && !okk ? " bad" : (okk ? " ok" : ""));
     $("uh").textContent = okk
-      ? "ঠিক আছে ✓"
+      ? "Valid"
       : (v ? "শুধু A–Z, a–z, 0–9 — চিহ্ন/স্পেস নয়" : "শুধু ইংরেজি অক্ষর ও সংখ্যা");
   });
 
@@ -541,14 +597,14 @@
     this.classList.toggle("good", okk);
     $("ph").className = "hint" + (v.length > 0 && !okk ? " bad" : (okk ? " ok" : ""));
     $("ph").textContent = okk
-      ? "ঠিক আছে ✓"
+      ? "Valid"
       : (v ? "৪–৩২ অক্ষর, চিহ্ন/স্পেস নয়" : "শুধু ইংরেজি অক্ষর ও সংখ্যা, চিহ্ন নয়");
   });
 
   $("eye").addEventListener("click", function () {
     var i = $("p");
     i.type = i.type === "password" ? "text" : "password";
-    this.textContent = i.type === "password" ? "👁️" : "🙈";
+    this.textContent = i.type === "password" ? "Show" : "Hide";
   });
 
   var busy = false;
@@ -583,7 +639,7 @@
     if (!t) return say("Telegram পাওয়া যাচ্ছে না। বটের বাটন দিয়ে আবার খুলুন।", "err");
 
     setBusy(true);
-    say("⏳ পাঠানো হচ্ছে…");
+    say("পাঠানো হচ্ছে…");
     try {
       t.sendData(payload);
     } catch (e) {
