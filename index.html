@@ -2,7 +2,7 @@
 <html lang="bn">
 <head>
 <meta charset="utf-8">
-<meta name="theme-color" content="#050810">
+<meta name="theme-color" content="#071310">
 <meta name="color-scheme" content="dark">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
@@ -15,18 +15,18 @@
 
 <style>
   :root {
-    --bg: #050810;
-    --bg-2: #0a1120;
-    --card: rgba(17, 24, 41, .78);
-    --card-2: rgba(10, 16, 30, .9);
-    --line: rgba(148, 163, 184, .14);
-    --line-2: rgba(148, 163, 184, .24);
-    --text: #f1f5f9;
-    --muted: #93a4bd;
-    --dim: #64748b;
-    --indigo: #6366f1;
-    --cyan: #22d3ee;
-    --gold: #f5c15b;
+    --bg: #071310;
+    --bg-2: #0b1d1a;
+    --card: rgba(14, 35, 31, .76);
+    --card-2: rgba(7, 24, 21, .9);
+    --line: rgba(148, 228, 205, .16);
+    --line-2: rgba(148, 228, 205, .3);
+    --text: #effff9;
+    --muted: #a6c6bd;
+    --dim: #709188;
+    --indigo: #8b7cff;
+    --cyan: #2de0b0;
+    --gold: #f6c86e;
     --ok: #34d399;
     --err: #fb7185;
   }
@@ -45,9 +45,9 @@
     content: "";
     position: fixed; inset: 0;
     background:
-      radial-gradient(60% 45% at 15% -5%, rgba(99, 102, 241, .30), transparent 70%),
-      radial-gradient(55% 40% at 95% 0%, rgba(34, 211, 238, .18), transparent 70%),
-      radial-gradient(80% 60% at 50% 110%, rgba(99, 102, 241, .12), transparent 70%);
+      radial-gradient(60% 45% at 12% -5%, rgba(45, 224, 176, .24), transparent 70%),
+      radial-gradient(55% 40% at 96% 0%, rgba(139, 124, 255, .22), transparent 70%),
+      radial-gradient(80% 60% at 50% 110%, rgba(45, 224, 176, .13), transparent 70%);
     pointer-events: none;
     z-index: 0;
   }
@@ -55,8 +55,8 @@
     content: "";
     position: fixed; inset: 0;
     background-image:
-      linear-gradient(rgba(148, 163, 184, .045) 1px, transparent 1px),
-      linear-gradient(90deg, rgba(148, 163, 184, .045) 1px, transparent 1px);
+      linear-gradient(rgba(148, 228, 205, .045) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(148, 228, 205, .045) 1px, transparent 1px);
     background-size: 44px 44px;
     mask-image: radial-gradient(70% 60% at 50% 0%, #000 0%, transparent 100%);
     -webkit-mask-image: radial-gradient(70% 60% at 50% 0%, #000 0%, transparent 100%);
@@ -70,6 +70,7 @@
     max-width: 470px;
     margin: 0 auto;
     padding: calc(18px + env(safe-area-inset-top)) 16px calc(34px + env(safe-area-inset-bottom));
+    animation: pageIn .7s cubic-bezier(.2,.8,.2,1) both;
   }
 
   /* ---------- top brand ---------- */
@@ -81,8 +82,9 @@
   .mark {
     width: 38px; height: 38px; border-radius: 12px;
     display: grid; place-items: center; font-size: 19px;
-    background: linear-gradient(145deg, #4f46e5, #0e7490);
-    box-shadow: 0 8px 26px rgba(79, 70, 229, .4), inset 0 1px 0 rgba(255, 255, 255, .22);
+    background: linear-gradient(145deg, #2de0b0, #6559e8);
+    box-shadow: 0 8px 26px rgba(45, 224, 176, .28), inset 0 1px 0 rgba(255, 255, 255, .28);
+    animation: markFloat 4s ease-in-out infinite;
   }
   .brand b { display: block; font-size: .82rem; letter-spacing: .22em; font-weight: 700; }
   .brand span { display: block; font-size: .68rem; color: var(--dim); letter-spacing: .08em; }
@@ -98,9 +100,10 @@
   .proto {
     width: 66px; height: 66px; margin: 0 auto 12px; border-radius: 50%;
     display: grid; place-items: center; font-size: 30px;
-    background: radial-gradient(circle at 30% 25%, rgba(99, 102, 241, .5), rgba(8, 12, 24, .9));
-    border: 1px solid rgba(129, 140, 248, .45);
-    box-shadow: 0 0 0 7px rgba(99, 102, 241, .07), 0 16px 40px rgba(0, 0, 0, .55);
+    background: radial-gradient(circle at 30% 25%, rgba(45, 224, 176, .45), rgba(8, 22, 19, .92));
+    border: 1px solid rgba(119, 255, 216, .48);
+    box-shadow: 0 0 0 7px rgba(45, 224, 176, .08), 0 16px 40px rgba(0, 0, 0, .55);
+    animation: protoPulse 3.2s ease-in-out infinite;
   }
   .hero h1 { font-size: 1.3rem; margin: 0 0 3px; letter-spacing: .2px; }
   .hero .tag { color: var(--muted); font-size: .84rem; }
@@ -111,7 +114,9 @@
     padding: 6px 11px; border-radius: 999px;
     background: rgba(148, 163, 184, .08);
     border: 1px solid var(--line);
+    transition: transform .2s ease, border-color .2s ease, background .2s ease;
   }
+  .chip:hover { transform: translateY(-2px); border-color: rgba(45, 224, 176, .4); background: rgba(45, 224, 176, .1); }
   .chip .dot { width: 6px; height: 6px; border-radius: 50%; background: var(--ok); box-shadow: 0 0 8px var(--ok); }
   .chip code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; color: var(--text); }
 
@@ -136,11 +141,12 @@
     border: 1px solid var(--line);
     border-radius: 22px;
     padding: 20px 17px 17px;
-    box-shadow: 0 24px 60px rgba(0, 0, 0, .45), inset 0 1px 0 rgba(255, 255, 255, .04);
+    box-shadow: 0 24px 60px rgba(0, 0, 0, .42), 0 0 0 1px rgba(45, 224, 176, .025), inset 0 1px 0 rgba(255, 255, 255, .06);
     backdrop-filter: blur(18px);
     -webkit-backdrop-filter: blur(18px);
+    animation: cardIn .65s cubic-bezier(.2,.8,.2,1) both;
   }
-  .card + .card { margin-top: 12px; }
+  .card + .card { margin-top: 12px; animation-delay: .08s; }
 
   label {
     display: flex; align-items: center; justify-content: space-between;
@@ -163,9 +169,9 @@
   }
   input::placeholder { color: #475569; }
   input:focus {
-    border-color: rgba(99, 102, 241, .85);
-    box-shadow: 0 0 0 4px rgba(99, 102, 241, .14);
-    background: #0b1222;
+    border-color: rgba(45, 224, 176, .85);
+    box-shadow: 0 0 0 4px rgba(45, 224, 176, .14), 0 0 24px rgba(45, 224, 176, .08);
+    background: #0a211c;
   }
   input.bad { border-color: var(--err); box-shadow: 0 0 0 4px rgba(251, 113, 133, .12); }
   input.good { border-color: rgba(52, 211, 153, .5); }
@@ -212,14 +218,19 @@
     position: relative; overflow: hidden;
     width: 100%; margin-top: 18px; padding: 16px;
     border: 0; border-radius: 15px; cursor: pointer;
-    background: linear-gradient(120deg, #4f46e5 0%, #6366f1 45%, #06b6d4 100%);
+    background: linear-gradient(120deg, #5e50e8 0%, #7668ff 45%, #19c99c 100%);
     color: #fff; font-family: inherit; font-size: 1rem; font-weight: 700;
     display: flex; align-items: center; justify-content: center; gap: 10px;
-    box-shadow: 0 14px 34px rgba(79, 70, 229, .38), inset 0 1px 0 rgba(255, 255, 255, .25);
+    box-shadow: 0 14px 34px rgba(73, 65, 207, .34), 0 0 28px rgba(45, 224, 176, .12), inset 0 1px 0 rgba(255, 255, 255, .28);
     transition: transform .08s, filter .15s, opacity .15s;
   }
   button.primary:active { transform: scale(.985); filter: brightness(1.06); }
   button.primary:disabled { opacity: .6; cursor: default; filter: grayscale(.2); }
+  button.primary::after {
+    content: ""; position: absolute; top: -70%; left: -35%; width: 24%; height: 240%;
+    background: rgba(255,255,255,.23); transform: rotate(24deg); filter: blur(4px);
+    animation: sheen 3.8s ease-in-out infinite;
+  }
 
   .spinner {
     width: 18px; height: 18px; border-radius: 50%;
@@ -228,6 +239,11 @@
   }
   button.loading .spinner { display: inline-block; }
   @keyframes spin { to { transform: rotate(360deg); } }
+  @keyframes pageIn { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+  @keyframes cardIn { from { opacity: 0; transform: translateY(18px) scale(.985); } to { opacity: 1; transform: none; } }
+  @keyframes markFloat { 0%,100% { transform: translateY(0) rotate(0); } 50% { transform: translateY(-3px) rotate(2deg); } }
+  @keyframes protoPulse { 0%,100% { box-shadow: 0 0 0 7px rgba(45,224,176,.08), 0 16px 40px rgba(0,0,0,.55); } 50% { box-shadow: 0 0 0 12px rgba(45,224,176,.04), 0 16px 44px rgba(45,224,176,.18); } }
+  @keyframes sheen { 0%, 25% { left: -35%; } 65%, 100% { left: 125%; } }
 
   .msg { min-height: 1.45em; margin: 12px 2px 0; font-size: .84rem; color: var(--muted); }
   .msg.ok { color: var(--ok); }
@@ -344,7 +360,7 @@
   <p class="foot">
     <span class="lock">🔒</span> এই ফর্মটি শুধু বটের সার্ভার-বাছাই বাটন থেকে খোলা যায়।<br>
     Submit করলে বট চ্যাটে অ্যাকাউন্টের সব তথ্য পাঠানো হবে।<br>
-    <span style="opacity:.6">Mini App v4.6</span>
+    <span style="opacity:.6">Mini App v4.8</span>
   </p>
 </main>
 
@@ -480,7 +496,7 @@
     }
     var t = tg();
     try { t.ready(); t.expand(); } catch (e) {}
-    try { if (t.setHeaderColor) t.setHeaderColor("#050810"); } catch (e) {}
+    try { if (t.setHeaderColor) t.setHeaderColor("#071310"); } catch (e) {}
     booted = true;
   }
 
